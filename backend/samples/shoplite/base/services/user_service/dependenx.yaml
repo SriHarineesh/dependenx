@@ -1,0 +1,6 @@
+name: User Service
+key: user-service
+owner: team-identity
+criticality: high
+description: Provides user details and profile information.
+depends_on: []

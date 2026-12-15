@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info:
+  title: Payment Service
+  version: 1.1.0
+paths:
+  /payments:
+    post:
+      operationId: createPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentRequest"
+      responses:
+        "201":
+          description: Captured payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+components:
+  schemas:
+    PaymentRequest:
+      type: object
+      required: [order_id]
+      properties:
+        order_id:
+          type: integer
+    Payment:
+      type: object
+      required: [payment_id, order_id, amount, charged_user]
+      properties:
+        payment_id:
+          type: integer
+        order_id:
+          type: integer
+        amount:
+          type: number
+        charged_user:
+          type: integer

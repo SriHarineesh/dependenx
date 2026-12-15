@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info:
+  title: Inventory Service
+  version: 2.0.1
+paths:
+  /inventory/reserve:
+    post:
+      operationId: reserveStock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReserveRequest"
+      responses:
+        "200":
+          description: Reservation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+components:
+  schemas:
+    ReserveRequest:
+      type: object
+      required: [sku, quantity]
+      properties:
+        sku:
+          type: string
+        quantity:
+          type: integer
+    Reservation:
+      type: object
+      required: [sku, reserved]
+      properties:
+        sku:
+          type: string
+        reserved:
+          type: boolean
+        remaining:
+          type: integer

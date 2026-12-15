@@ -1,0 +1,63 @@
+openapi: 3.0.3
+info:
+  title: Order Service
+  version: 3.2.0
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewOrder"
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+  /orders/{order_id}:
+    get:
+      operationId: getOrder
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+components:
+  schemas:
+    NewOrder:
+      type: object
+      required: [user_id, sku, quantity]
+      properties:
+        user_id:
+          type: integer
+        sku:
+          type: string
+        quantity:
+          type: integer
+    Order:
+      type: object
+      required: [order_id, user_id, customer_name, total, status]
+      properties:
+        order_id:
+          type: integer
+        user_id:
+          type: integer
+        customer_name:
+          type: string
+        total:
+          type: number
+        status:
+          type: string

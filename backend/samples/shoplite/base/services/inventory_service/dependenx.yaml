@@ -1,0 +1,6 @@
+name: Inventory Service
+key: inventory-service
+owner: team-catalog
+criticality: medium
+description: Tracks product stock.
+depends_on: []

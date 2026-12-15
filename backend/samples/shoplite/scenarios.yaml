@@ -1,0 +1,27 @@
+# Branches created in the ShopLite demo repository. Each branch starts from main and
+# replaces the files found under overlays/<overlay>/.
+project:
+  name: ShopLite e-commerce (sample)
+  description: Five FastAPI microservices (user, order, payment, notification, inventory) with OpenAPI contracts and one event.
+  default_branch: main
+scenarios:
+  - branch: feature/rename-user-id
+    overlay: rename-user-id
+    title: Rename user_id to id in User Service
+    commit: "user-service: rename user_id to id in the User response"
+    expected: breaking
+  - branch: feature/add-phone-field
+    overlay: add-phone-field
+    title: Add optional phone field to User
+    commit: "user-service: add optional phone to the User response"
+    expected: safe
+  - branch: feature/rename-payment-amount
+    overlay: rename-payment-amount
+    title: Rename amount to amount_paid in payment.completed event
+    commit: "payment-service: rename amount to amount_paid in payment.completed"
+    expected: breaking
+  - branch: feature/rename-user-id-with-consumer-fix
+    overlay: rename-user-id-fixed
+    title: Rename user_id to id, Order Service updated in the same change
+    commit: "user-service + order-service: rename user_id to id and update the consumer"
+    expected: safe

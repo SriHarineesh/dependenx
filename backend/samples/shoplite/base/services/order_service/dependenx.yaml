@@ -1,0 +1,10 @@
+name: Order Service
+key: order-service
+owner: team-orders
+criticality: high
+description: Uses user information when creating an order.
+depends_on:
+  - service: user-service
+    reason: Reads the customer's details when an order is created
+  - service: inventory-service
+    reason: Reserves stock for each order

@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dependenx
+      POSTGRES_PASSWORD: dependenx
+      POSTGRES_DB: dependenx
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dependenx"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DEPENDENX_DATABASE_URL: postgresql+psycopg://dependenx:dependenx@db:5432/dependenx
+      # Optional, for private repos or higher GitHub rate limits. Stays on the server.
+      DEPENDENX_GITHUB_TOKEN: ${DEPENDENX_GITHUB_TOKEN:-}
+    volumes:
+      - appdata:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  appdata:

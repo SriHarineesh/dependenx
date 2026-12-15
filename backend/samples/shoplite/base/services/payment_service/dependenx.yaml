@@ -1,0 +1,10 @@
+name: Payment Service
+key: payment-service
+owner: team-payments
+criticality: critical
+description: Uses order and customer details during payment.
+depends_on:
+  - service: order-service
+    reason: Loads the order total and customer before charging
+publishes:
+  - payment.completed
