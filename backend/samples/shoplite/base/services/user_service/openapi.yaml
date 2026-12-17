@@ -1,12 +1,11 @@
 openapi: 3.0.3
 info:
   title: User Service
-  version: 1.4.0
+  version: 2.0.0
 paths:
   /users/{user_id}:
     get:
       operationId: getUser
-      summary: Get a user by id
       parameters:
         - name: user_id
           in: path
@@ -15,7 +14,7 @@ paths:
             type: integer
       responses:
         "200":
-          description: The user
+          description: The customer
           content:
             application/json:
               schema:
@@ -31,11 +30,7 @@ paths:
               $ref: "#/components/schemas/NewUser"
       responses:
         "201":
-          description: Created user
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/User"
+          description: Created
 components:
   schemas:
     User:
@@ -48,6 +43,8 @@ components:
           type: string
         email:
           type: string
+        phone_number:
+          type: string
     NewUser:
       type: object
       required: [name, email]
@@ -55,4 +52,6 @@ components:
         name:
           type: string
         email:
+          type: string
+        phone_number:
           type: string

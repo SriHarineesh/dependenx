@@ -2,5 +2,8 @@ name: User Service
 key: user-service
 owner: team-identity
 criticality: high
-description: Provides user details and profile information.
+description: Manages customer information and owns the customers table.
 depends_on: []
+database:
+  owns:
+    - customers

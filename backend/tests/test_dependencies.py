@@ -4,39 +4,46 @@ from app.engine.pyast import ServiceCodeAnalyzer
 from app.engine.scanner import scan_repository
 from conftest import SAMPLES
 
+SERVICES = {"user-service", "order-service", "payment-service", "notification-service"}
 
-def test_scanner_finds_services_and_events():
+
+def test_scanner_finds_services_events_tests_and_sql():
     scan = scan_repository(SAMPLES / "base")
-    assert set(scan.services) == {"user-service", "order-service", "payment-service", "notification-service", "inventory-service"}
+    assert set(scan.services) == SERVICES
     assert scan.services["payment-service"].criticality == "critical"
+    assert scan.services["order-service"].criticality == "critical"
     assert "payment.completed" in scan.events and scan.events["payment.completed"].producer == "payment-service"
     assert "shared/events.py" in scan.shared_python
+    assert scan.sql_files == ["services/user_service/db/migrations/001_create_customers.sql"]
+    assert scan.services["user-service"].db_owns == ["customers"]
+    # test files are counted but never analysed as service code
+    assert len(scan.services["payment-service"].test_files) == 1
+    assert not scan.services["notification-service"].test_files
+    assert not any("/tests/" in f for s in scan.services.values() for f in s.python_files)
 
 
 def test_dependency_extraction_has_evidence():
     model = build_model(scan_repository(SAMPLES / "base"))
-    http = {(d.provider, d.consumer) for d in model.dependencies if d.type == "http" and d.confidence == "confirmed"}
-    assert http == {("user-service", "order-service"), ("order-service", "payment-service"), ("user-service", "notification-service"),
-                    ("inventory-service", "order-service")}
+    confirmed = {(d.provider, d.consumer, d.type) for d in model.dependencies if d.confidence == "confirmed"}
+    assert {("payment-service", "order-service", "http"), ("user-service", "order-service", "http"),
+            ("payment-service", "notification-service", "http")} <= confirmed
+    assert {("user-service", "order-service", "database"), ("user-service", "notification-service", "database")} <= confirmed
+    assert ("payment-service", "notification-service", "event") in confirmed
     for d in model.dependencies:
         assert d.evidence, d
         assert d.description
-    ev = {(d.provider, d.consumer) for d in model.dependencies if d.type == "event"}
-    assert ("payment-service", "notification-service") in ev
     assert any(d.type == "declared" for d in model.dependencies)
     assert any(d.type == "config" for d in model.dependencies)
-    # Inventory never depends on User
-    assert not any(d.consumer == "inventory-service" for d in model.dependencies)
+    # nothing depends on Order or Notification, and Payment does not depend on User
+    assert not any(d.provider in ("order-service", "notification-service") for d in model.dependencies)
+    assert not any(d.provider == "user-service" and d.consumer == "payment-service" for d in model.dependencies)
 
 
-def test_field_reads_and_propagation():
+def test_field_reads():
     model = build_model(scan_repository(SAMPLES / "base"))
     reads = {(r.service, r.field) for f in model.code.values() for r in f.reads}
-    assert ("order-service", "user_id") in reads and ("notification-service", "email") in reads
-    assert ("notification-service", "user_id") not in reads
-    props = [(p.service, p.source_field, p.out_key, p.out_channel[0]) for f in model.code.values() for p in f.propagations]
-    assert ("order-service", "user_id", "user_id", "http") in props
-    assert ("payment-service", "user_id", "user_id", "event") in props
+    assert ("notification-service", "payment_status") in reads and ("order-service", "payment_id") in reads
+    assert ("order-service", "payment_status") not in reads
 
 
 def test_pyast_resolves_requests_and_concatenation():
@@ -47,13 +54,14 @@ def test_pyast_resolves_requests_and_concatenation():
     assert [r.field for r in facts.reads] == ["total"]
 
 
-def test_graph_traversal_and_cycles():
+def test_graph_traversal():
     model = build_model(scan_repository(SAMPLES / "base"))
     g = build_graph(model.scan.services, model.dependencies)
-    assert downstream(g, "user-service") == {"order-service", "payment-service", "notification-service"}
-    assert ["user-service", "order-service", "payment-service"] in dependency_paths(g, "user-service", "payment-service")
-    assert downstream(g, "inventory-service") >= {"order-service"}
-    assert "inventory-service" not in downstream(g, "user-service")
+    assert downstream(g, "payment-service") == {"order-service", "notification-service"}
+    assert downstream(g, "user-service") == {"order-service", "notification-service"}
+    assert downstream(g, "notification-service") == set()
+    assert ["payment-service", "notification-service"] in dependency_paths(g, "payment-service", "notification-service")
+    assert not cycles(g)
 
 
 def test_circular_dependencies_are_safe():

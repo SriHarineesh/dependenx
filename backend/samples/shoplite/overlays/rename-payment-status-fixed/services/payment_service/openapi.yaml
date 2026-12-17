@@ -1,0 +1,62 @@
+openapi: 3.0.3
+info:
+  title: Payment Service
+  version: 4.0.0
+paths:
+  /payments:
+    post:
+      operationId: createPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentRequest"
+      responses:
+        "201":
+          description: Processed payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+  /payments/{payment_id}:
+    get:
+      operationId: getPayment
+      parameters:
+        - name: payment_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+components:
+  schemas:
+    PaymentRequest:
+      type: object
+      required: [order_id, user_id, amount]
+      properties:
+        order_id:
+          type: integer
+        user_id:
+          type: integer
+        amount:
+          type: number
+    Payment:
+      type: object
+      required: [payment_id, order_id, amount, status]
+      properties:
+        payment_id:
+          type: integer
+        order_id:
+          type: integer
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [success, failed]

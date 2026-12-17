@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import analyses, misc, projects
+from .api import analyses, blueprint, misc, projects
 from .config import BACKEND_DIR, get_settings
 from .db import SessionLocal, init_db
 
@@ -56,6 +56,7 @@ async def unhandled(request: Request, exc: Exception):
 app.include_router(misc.router)
 app.include_router(projects.router)
 app.include_router(analyses.router)
+app.include_router(blueprint.router)
 
 # Serve the built frontend (frontend/dist) when present, so one process can run the whole app.
 DIST = Path(os.environ.get("DEPENDENX_STATIC_DIR") or BACKEND_DIR.parent / "frontend" / "dist")

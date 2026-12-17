@@ -10,7 +10,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def now() -> datetime:
@@ -88,6 +88,7 @@ class Analysis(Base):
     head_ref: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
     pr_number: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     diff_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    source_service: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
     steps: Mapped[list[Any]] = mapped_column(JSON, default=list)
     risk_score: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     risk_level: Mapped[Optional[str]] = mapped_column(String(10), nullable=True)

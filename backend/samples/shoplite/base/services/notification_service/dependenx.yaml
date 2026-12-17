@@ -2,9 +2,13 @@ name: Notification Service
 key: notification-service
 owner: team-engagement
 criticality: medium
-description: Sends order and payment updates.
+description: Sends payment receipts by email and SMS.
 depends_on:
-  - service: user-service
-    reason: Looks up the recipient's name and email
+  - service: payment-service
+    reason: Looks up the payment result before sending a receipt
 consumes:
   - payment.completed
+database:
+  reads:
+    - table: customers
+      columns: [email, phone_number]

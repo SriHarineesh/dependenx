@@ -9,12 +9,15 @@ from typing import Any, Callable, Optional
 from .contracts import (
     BREAKING_KINDS, ChangeCollector, diff_events, diff_openapi, diff_published_keys, diff_route_keys, diff_shared_models,
 )
+from .codediff import file_patch, signature_changes
+from .database import diff_database, schema_summary
 from .dependencies import build_model
+from .explain import explain_report
 from .facts import Evidence, channel_label
 from .gitdiff import FileChange
 from .pyast import shared_model_fields
-from .recommend import corrective_actions, recommend_tests
-from .risk import score_risk
+from .recommend import corrective_actions, grouped, recommend_tests
+from .risk import score_risk, service_risk
 from .scanner import compose_environment, scan_repository
 from .impact import trace_impact
 
@@ -81,6 +84,9 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
         if (bfiles | hfiles) & touched and key in base_model.code and key in head_model.code:
             diff_route_keys(key, base_model.code[key].routes, head_model.code[key].routes, col, {})
             diff_published_keys(base_model.code[key].events, head_model.code[key].events, col)
+    # Database schema changes (SQL migrations / schema files)
+    if set(base_scan.sql_files + head_scan.sql_files) & touched:
+        diff_database(base_model.db, head_model.db, col, base_scan, head_scan)
     # Configuration changes (docker-compose environment)
     benv, henv = compose_environment(base_scan), compose_environment(head_scan)
     if set(base_scan.compose_files + head_scan.compose_files) & touched:
@@ -104,7 +110,7 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
     progress("impact", "done", f"{n_aff} potentially affected service(s)")
 
     progress("risk", "running", None)
-    risk = score_risk(col.changes, impact, services)
+    risk = score_risk(col.changes, impact, services, head_root=Path(head_dir))
     progress("risk", "done", f"{risk['score']}/100 {risk['level']}")
 
     progress("report", "running", None)
@@ -113,6 +119,7 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
 
     # Graph payload for the UI (all from analysis, nothing hard-coded).
     g = impact.graph
+    any_breaking = any(c.breaking for c in col.changes)
     path_edges = {(p["path"][i], p["path"][i + 1]) for p in impact.paths for i in range(len(p["path"]) - 1)}
     nodes = []
     for key, svc in services.items():
@@ -121,6 +128,7 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
             "id": key, "name": svc.name, "state": imp.state, "confidence": imp.confidence, "criticality": svc.criticality,
             "owner": svc.owner, "description": svc.description, "path": svc.path,
             "in_degree": g.in_degree(key) if key in g else 0, "out_degree": g.out_degree(key) if key in g else 0,
+            "risk": service_risk(imp.state, risk["level"], any_breaking),
         })
     edges = []
     for u, v, data in g.edges(data=True):
@@ -131,10 +139,18 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
         })
 
     changed_files = []
+    functions: list[dict[str, Any]] = []
     for f in changed:
         d = f.to_dict()
         d["service"] = head_scan.service_of(f.path) or base_scan.service_of(f.old_path or f.path)
+        d.update(file_patch(Path(base_dir), Path(head_dir), f.path, f.old_path, f.status))
+        if d.get("patch") and not (f.additions or f.deletions):
+            d["additions"] = sum(1 for ln in d["patch"].splitlines() if ln.startswith("+") and not ln.startswith("+++"))
+            d["deletions"] = sum(1 for ln in d["patch"].splitlines() if ln.startswith("-") and not ln.startswith("---"))
+        functions += signature_changes(Path(base_dir), Path(head_dir), f.path, f.old_path, f.status, d["service"])
         changed_files.append(d)
+
+    impact_table = _impact_table(impact, services, g, nodes)
 
     affected = []
     for key, imp in sorted(impact.services.items(), key=lambda kv: -["unaffected", "potential", "indirect", "direct", "changed"].index(kv[1].state)):
@@ -164,23 +180,62 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
         "affected_services": affected,
         "dependency_paths": impact.paths,
         "risk": risk,
+        "impact_table": impact_table,
         "recommended_tests": tests,
+        "tests_by_category": grouped(tests),
         "corrective_actions": actions,
+        "code_changes": {"functions": functions},
+        "database": {"before": schema_summary(base_model.db), "after": schema_summary(head_model.db)},
         "dependencies": [d.to_dict() for d in head_model.dependencies],
         "cycles": impact.cycles,
         "services": [s.to_dict() for s in services.values()],
         "warnings": base_scan.warnings + head_scan.warnings + [
             f"{k}: {e}" for k, f in head_model.code.items() for e in f.parse_errors],
         "limitations": [
-            "Static analysis of Python, OpenAPI (YAML/JSON), event schema files, dependenx.yaml manifests and docker-compose only.",
+            "Static analysis of Python, OpenAPI (YAML/JSON), event schema files, SQL schema/migration files, dependenx.yaml manifests and docker-compose only.",
+            "SQL is read as text: queries built dynamically at runtime, ORMs and stored procedures are not followed.",
             "Dynamic URLs, reflection, other languages and runtime-only relationships are not detected.",
             "'No dependency found' means none was detected in supported sources, not that none exists.",
         ],
         "duration_ms": int((time.time() - t0) * 1000),
     }
+    report["ai"] = explain_report(report)
     graph = {"nodes": nodes, "edges": edges, "impact_paths": impact.paths, "changed": impact.changed_services}
     progress("report", "done", f"{len(tests)} test recommendation(s)")
     return {"report": report, "graph": graph, "risk": risk, "services": services, "head_model": head_model}
+
+
+def _impact_table(impact, services, g, nodes) -> list[dict[str, Any]]:
+    """One row per service: how it relates to the change (changed / direct / indirect / none) and what was found
+    (confirmed breakage, possible impact, compatible, none)."""
+    import networkx as nx
+
+    changed = impact.changed_services
+    risk_of = {n["id"]: n["risk"] for n in nodes}
+    rows = []
+    for key, imp in impact.services.items():
+        if imp.state == "changed":
+            relation = "changed"
+        elif any(g.has_edge(src, key) for src in changed if src in g and key in g):
+            relation = "direct"
+        elif any(key in g and src in g and nx.has_path(g, src, key) for src in changed):
+            relation = "indirect"
+        else:
+            relation = "none"
+        finding = {"changed": "changed", "direct": "confirmed", "indirect": "possible", "potential": "possible"}.get(imp.state)
+        if finding is None:
+            finding = "compatible" if relation in ("direct", "indirect") else "none"
+        reason = imp.reasons[0]["explanation"] if imp.reasons else (imp.notes[0] if imp.notes else "")
+        if imp.state == "changed":
+            reason = "Changed in this diff."
+        if not reason:
+            reason = "No dependency found."
+        ev = next((r["evidence"][0] for r in imp.reasons if r.get("evidence")), None)
+        rows.append({"service": key, "name": services[key].name, "relation": relation, "finding": finding, "state": imp.state,
+                     "confidence": imp.confidence, "risk": risk_of.get(key, "low"), "reason": reason, "evidence": ev,
+                     "criticality": services[key].criticality})
+    order = {"changed": 0, "confirmed": 1, "possible": 2, "compatible": 3, "none": 4}
+    return sorted(rows, key=lambda r: (order[r["finding"]], r["name"]))
 
 
 def _headline(changes, impact, services, risk) -> str:
@@ -201,6 +256,7 @@ def scan_summary(root: str | Path) -> dict[str, Any]:
     scan = scan_repository(root)
     model = build_model(scan)
     from .graph import build_graph, cycles
+    from .database import schema_summary as _schema
 
     g = build_graph(scan.services, model.dependencies)
     return {
@@ -215,6 +271,7 @@ def scan_summary(root: str | Path) -> dict[str, Any]:
             "impact_paths": [], "changed": [],
         },
         "cycles": cycles(g),
+        "database": _schema(model.db),
         "file_count": scan.file_count,
         "warnings": scan.warnings,
     }

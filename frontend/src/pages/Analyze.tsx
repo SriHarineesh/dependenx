@@ -1,5 +1,5 @@
-import { ClipboardPaste, FileArchive, GitBranch, GitPullRequest, Sparkles, Zap } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ClipboardPaste, CloudUpload, FileArchive, GitBranch, GitPullRequest, Sparkles, Zap } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ErrorNote, PageHeader, Scribble, Spinner, useReveal } from "@/components/common";
 import { UploadZipButton } from "@/components/ProjectActions";
@@ -12,14 +12,15 @@ import { useLoad } from "@/lib/hooks";
 import type { ProjectDetail, Scenario } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type Mode = "scenario" | "branches" | "diff" | "github" | "zip";
+type Mode = "upload" | "scenario" | "branches" | "diff" | "github" | "zip";
 
-const MODES: { key: Mode; label: string; icon: typeof GitBranch; note: string }[] = [
-  { key: "scenario", label: "Demo scenarios", icon: Sparkles, note: "one click, sample project" },
-  { key: "branches", label: "Compare branches", icon: GitBranch, note: "base ← head" },
-  { key: "diff", label: "Paste a diff", icon: ClipboardPaste, note: "git diff output" },
-  { key: "github", label: "GitHub PR", icon: GitPullRequest, note: "public or token" },
-  { key: "zip", label: "Upload ZIP", icon: FileArchive, note: "repo with .git" },
+const MODES: { key: Mode; label: string; icon: typeof GitBranch; note: string; group: "B" | "A" }[] = [
+  { key: "upload", label: "Upload changes", icon: CloudUpload, note: "ZIP repository or .diff", group: "B" },
+  { key: "scenario", label: "Prepared scenarios", icon: Sparkles, note: "ShopLite sample, one click", group: "B" },
+  { key: "diff", label: "Paste a diff", icon: ClipboardPaste, note: "git diff output", group: "B" },
+  { key: "branches", label: "Compare branches", icon: GitBranch, note: "base ← head", group: "A" },
+  { key: "github", label: "GitHub repository", icon: GitPullRequest, note: "branch, commit or PR", group: "A" },
+  { key: "zip", label: "Add a ZIP to this project", icon: FileArchive, note: "repo with .git", group: "A" },
 ];
 
 export default function Analyze() {
@@ -38,6 +39,9 @@ export default function Analyze() {
   const [repo, setRepo] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [source, setSource] = useState("");
+  const [drag, setDrag] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   useReveal([project, mode]);
 
   // Default to the sample project, or the first one.
@@ -57,21 +61,47 @@ export default function Analyze() {
         const b = p.default_branch && p.branches.includes(p.default_branch) ? p.default_branch : p.branches[0] ?? "";
         setBase(b);
         setHead(p.branches.find((x) => x !== b) ?? "");
-        setMode(p.source_type === "sample" ? "scenario" : p.source_type === "github" ? "github" : p.is_git ? "branches" : p.file_count ? "diff" : "zip");
+        setSource("");
+        setMode((m) => (m === "upload" ? m : p.source_type === "sample" ? "upload" : p.source_type === "github" ? "github" : p.is_git ? "branches" : p.file_count ? "diff" : "zip"));
       })
       .catch((e: Error) => setErr(e.message));
   }, [pid]);
 
   const isSample = project?.source_type === "sample";
-  const modes = useMemo(() => MODES.filter((m) => m.key !== "scenario" || isSample), [isSample]);
+  const modes = useMemo(() => MODES.filter((m) => (m.key !== "scenario" || isSample) && (m.key !== "zip" || !isSample)), [isSample]);
 
   async function start(body: Parameters<typeof api.analyze>[1], key: string) {
     if (!project) return;
     setBusy(key);
     setErr(null);
     try {
-      const a = await api.analyze(project.id, body);
+      const a = await api.analyze(project.id, { ...body, source_service: source || undefined });
       nav(`/analyses/${a.id}`);
+    } catch (e) {
+      setErr((e as Error).message);
+      setBusy(null);
+    }
+  }
+
+  /** Option B from the blueprint: a .zip becomes a project, a .diff is analysed against the chosen project. */
+  async function uploadFile(file: File) {
+    const name = file.name.toLowerCase();
+    if (!/\.(zip|diff|patch|txt)$/.test(name)) {
+      setErr("Choose a .zip repository or a .diff / .patch file.");
+      return;
+    }
+    setBusy("upload");
+    setErr(null);
+    try {
+      const out = await api.uploadChange(file, name.endsWith(".zip") ? { name: file.name.replace(/\.zip$/i, "") } : { project_id: project?.id, source_service: source || undefined });
+      if (out.kind === "analysis") {
+        nav(`/analyses/${out.analysis_id}`);
+        return;
+      }
+      projects.reload();
+      setPid(out.project_id);
+      setMode(out.project.is_git && out.project.branches.length > 1 ? "branches" : "diff");
+      setBusy(null);
     } catch (e) {
       setErr((e as Error).message);
       setBusy(null);
@@ -90,13 +120,13 @@ export default function Analyze() {
   return (
     <div>
       <PageHeader
-        eyebrow="03 · analysis workspace"
+        eyebrow="02 · repository connection"
         title={
           <>
             What did you <span className="italic text-direct">change?</span>
           </>
         }
-        description="Pick a project and describe the change. DependenX snapshots both sides, diffs the contracts and traces every consumer."
+        description="Upload a ZIP repository or a git diff, pick the service you changed, and submit. Or compare two branches or a GitHub pull request. Nothing you upload is executed."
         actions={
           projects.data && projects.data.length > 0 ? (
             <div className="w-72">
@@ -123,7 +153,12 @@ export default function Analyze() {
       {project && (
         <div className="grid gap-6 lg:grid-cols-[250px_1fr]">
           <nav className="flex gap-2 overflow-x-auto lg:flex-col">
+            <div className="hidden font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted lg:block">option B · upload code changes</div>
             {modes.map((m, i) => (
+              <div key={m.key} className="contents">
+                {i > 0 && modes[i - 1].group !== m.group && (
+                  <div className="mt-3 hidden font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted lg:block">option A · git and GitHub</div>
+                )}
               <button
                 key={m.key}
                 onClick={() => setMode(m.key)}
@@ -138,10 +173,77 @@ export default function Analyze() {
                   <span className={cn("block font-mono text-[10.5px]", mode === m.key ? "text-bg/60" : "text-subtle")}>{m.note}</span>
                 </span>
               </button>
+              </div>
             ))}
           </nav>
 
           <div key={mode} className="rise min-w-0">
+            {mode !== "zip" && project.services.length > 0 && (
+              <div className="mb-5 flex flex-wrap items-center gap-3">
+                <Label className="mb-0">Source service (the one you changed)</Label>
+                <div className="w-64">
+                  <Select value={source} onChange={(e) => setSource(e.target.value)} aria-label="Source service">
+                    <option value="">detect it from the diff</option>
+                    {project.services.map((sv) => (
+                      <option key={sv.key} value={sv.key}>
+                        {sv.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <span className="text-[12px] text-muted">Optional. DependenX warns if the diff touches a different service.</span>
+              </div>
+            )}
+
+            {mode === "upload" && (
+              <div>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => fileRef.current?.click()}
+                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && fileRef.current?.click()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDrag(true);
+                  }}
+                  onDragLeave={() => setDrag(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDrag(false);
+                    const f = e.dataTransfer.files?.[0];
+                    if (f) uploadFile(f);
+                  }}
+                  className={cn(
+                    "sheet group grid cursor-pointer place-items-center border-dashed px-6 py-14 text-center transition-all",
+                    drag ? "-translate-y-1 bg-lime shadow-[6px_6px_0_var(--color-ink)]" : "hover:-translate-y-0.5 hover:bg-lime/40",
+                  )}>
+                  {busy === "upload" ? <Spinner className="size-8 text-fg" /> : <CloudUpload className="size-10 transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-[-8deg]" />}
+                  <div className="mt-4 font-display text-[34px] leading-none">{busy === "upload" ? "Uploading…" : "Drop a ZIP or a diff here"}</div>
+                  <p className="mt-3 max-w-lg text-[14px] text-muted">
+                    A <strong className="text-fg">.zip</strong> becomes a new project (max 50 MB; include .git to compare branches). A <strong className="text-fg">.diff</strong> or{" "}
+                    <strong className="text-fg">.patch</strong> is analysed against <strong className="text-fg">{project.name}</strong> straight away.
+                  </p>
+                  <input ref={fileRef} type="file" accept=".zip,.diff,.patch,.txt" className="hidden" onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0])} />
+                </div>
+                {isSample && samples.data && (
+                  <div className="mt-5 flex flex-wrap items-center gap-2">
+                    <Scribble className="text-lg">no diff handy? use a prepared one:</Scribble>
+                    {samples.data.scenarios.map((sc) => (
+                      <button
+                        key={sc.branch}
+                        disabled={busy != null}
+                        onClick={async () => {
+                          const d = (await api.sampleDiff(sc.branch)).diff;
+                          uploadFile(new File([d], `${sc.overlay}.diff`, { type: "text/x-diff" }));
+                        }}
+                        className="rounded-full border border-line-strong bg-panel px-3 py-1 font-mono text-[11px] transition-all hover:-translate-y-0.5 hover:border-ink hover:bg-lime disabled:opacity-50">
+                        {sc.overlay}.diff
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             {mode === "scenario" && samples.data && (
               <div>
                 <div className="mb-4 flex items-center gap-3">
@@ -157,7 +259,9 @@ export default function Analyze() {
                       className="reveal sheet sheet-hover group flex flex-col items-start p-5 text-left disabled:opacity-60"
                       style={{ ["--d" as string]: `${i * 70}ms` }}>
                       <div className="flex w-full items-center justify-between">
-                        <Badge tone={s.expected === "breaking" ? "red" : "green"}>{s.expected === "breaking" ? "expected: breaking" : "expected: safe"}</Badge>
+                        <Badge tone={s.expected_level === "HIGH" ? "red" : s.expected_level === "MEDIUM" ? "orange" : "green"}>
+                          expected: {s.expected_level ?? (s.expected === "breaking" ? "breaking" : "low risk")}
+                        </Badge>
                         <span className="font-mono text-[10.5px] text-subtle">0{i + 1}</span>
                       </div>
                       <div className="mt-4 font-display text-[28px] leading-[1.05]">{s.title}</div>
@@ -243,7 +347,7 @@ export default function Analyze() {
                         </div>
                       )}
                     </div>
-                    <Textarea value={diff} onChange={(e) => setDiff(e.target.value)} className="min-h-72" placeholder={"diff --git a/services/user_service/openapi.yaml b/services/user_service/openapi.yaml\n--- a/...\n+++ b/...\n@@ ..."} spellCheck={false} />
+                    <Textarea value={diff} onChange={(e) => setDiff(e.target.value)} className="min-h-72" placeholder={"diff --git a/services/payment_service/openapi.yaml b/services/payment_service/openapi.yaml\n--- a/...\n+++ b/...\n@@ ..."} spellCheck={false} />
                     {!project.file_count && <p className="mt-2 text-[13px] text-direct">This project has no files yet, so a diff has nothing to apply to. Upload a ZIP first.</p>}
                   </div>
                 )}

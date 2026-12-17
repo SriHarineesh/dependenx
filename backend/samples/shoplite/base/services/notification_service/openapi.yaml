@@ -1,30 +1,20 @@
 openapi: 3.0.3
 info:
   title: Notification Service
-  version: 0.9.0
+  version: 1.3.0
 paths:
-  /notifications/welcome/{user_id}:
-    post:
-      operationId: sendWelcome
-      parameters:
-        - name: user_id
-          in: path
-          required: true
-          schema:
-            type: integer
+  /notifications/outbox:
+    get:
+      operationId: getOutbox
       responses:
-        "202":
-          description: Queued
+        "200":
+          description: Messages waiting to be sent
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Queued"
-components:
-  schemas:
-    Queued:
-      type: object
-      properties:
-        queued:
-          type: boolean
-        to:
-          type: string
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      type: object

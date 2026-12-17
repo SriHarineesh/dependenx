@@ -79,6 +79,7 @@ class AnalyzeRequest(BaseModel):
     pr: Optional[str] = Field(default=None, max_length=300)
     github_repo: Optional[str] = Field(default=None, max_length=200)
     title: Optional[str] = Field(default=None, max_length=300)
+    source_service: Optional[str] = Field(default=None, max_length=120)
 
 
 class AnalysisOut(BaseModel):
@@ -92,6 +93,7 @@ class AnalysisOut(BaseModel):
     base_ref: Optional[str]
     head_ref: Optional[str]
     pr_number: Optional[int]
+    source_service: Optional[str] = None
     steps: list[Any]
     risk_score: Optional[int]
     risk_level: Optional[str]

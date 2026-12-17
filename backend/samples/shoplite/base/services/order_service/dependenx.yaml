@@ -1,10 +1,13 @@
 name: Order Service
 key: order-service
 owner: team-orders
-criticality: high
-description: Uses user information when creating an order.
+criticality: critical
+description: Places customer orders and charges them through Payment Service.
 depends_on:
   - service: user-service
-    reason: Reads the customer's details when an order is created
-  - service: inventory-service
-    reason: Reserves stock for each order
+    reason: Reads the customer's details when an order is placed
+  - service: payment-service
+    reason: Charges every order
+database:
+  reads:
+    - table: customers

@@ -46,6 +46,7 @@ class RepoScan:
     compose_files: list[str] = field(default_factory=list)
     json_yaml_files: list[str] = field(default_factory=list)
     python_files: list[str] = field(default_factory=list)
+    sql_files: list[str] = field(default_factory=list)
     file_count: int = 0
     warnings: list[str] = field(default_factory=list)
 
@@ -150,6 +151,12 @@ def scan_repository(root: str | Path) -> RepoScan:
             ],
             publishes=[str(x) for x in (manifest.get("publishes") or [])],
             consumes=[str(x) for x in (manifest.get("consumes") or [])],
+            db_owns=[str(x) for x in ((manifest.get("database") or {}).get("owns") or [])],
+            db_reads=[
+                {"table": str(x.get("table")), "columns": [str(c) for c in (x.get("columns") or [])]} if isinstance(x, dict)
+                else {"table": str(x), "columns": []}
+                for x in ((manifest.get("database") or {}).get("reads") or [])
+            ],
         )
         if key in scan.services:
             scan.warnings.append(f"Duplicate service key {key!r} in {d}; keeping the first one")
@@ -161,11 +168,21 @@ def scan_repository(root: str | Path) -> RepoScan:
         lower = rel.lower()
         owner = scan.service_of(rel)
         if lower.endswith(".py"):
+            base = lower.rsplit("/", 1)[-1]
+            is_test = base.startswith("test_") or base.endswith("_test.py") or "/tests/" in "/" + lower or base == "conftest.py"
+            if is_test:
+                if owner:
+                    scan.services[owner].test_files.append(rel)
+                continue
             scan.python_files.append(rel)
             if owner:
                 scan.services[owner].python_files.append(rel)
             else:
                 scan.shared_python.append(rel)
+        elif lower.endswith(".sql"):
+            scan.sql_files.append(rel)
+            if owner:
+                scan.services[owner].sql_files.append(rel)
         elif lower.endswith((".yaml", ".yml", ".json")):
             scan.json_yaml_files.append(rel)
             base = lower.rsplit("/", 1)[-1]

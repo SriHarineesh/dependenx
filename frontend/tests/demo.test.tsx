@@ -1,5 +1,5 @@
 /** The static live-demo build: same UI, replaying recorded engine results with no backend. */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import App from "@/App";
@@ -13,6 +13,8 @@ const at = (path: string) =>
     </MemoryRouter>,
   );
 
+const S1 = "Scenario 1: rename payment_status to status in Payment Service";
+
 describe("live demo build (recorded results)", () => {
   let before: typeof api;
   beforeAll(() => {
@@ -21,25 +23,63 @@ describe("live demo build (recorded results)", () => {
   });
   afterAll(() => installApi(before));
 
-  it("replays the rename scenario with step-by-step progress", async () => {
+  it("replays the payment_status rename with progress, the impact table and AI advice", async () => {
     at("/analyze");
-    const card = await screen.findByText("Rename user_id to id in User Service");
+    fireEvent.click(await screen.findByText("Prepared scenarios"));
+    const card = await screen.findByText(S1);
     fireEvent.click(card.closest("button")!);
     expect(await screen.findByText("Tracing the change…", undefined, { timeout: 4000 })).toBeTruthy();
-    await screen.findByText(/Directly affected:/, undefined, { timeout: 8000 });
+    await screen.findByText("In plain words", undefined, { timeout: 8000 });
     expect(screen.getAllByText("HIGH").length).toBeGreaterThan(0);
-    expect(screen.getByText(/Directly affected:/).parentElement!.textContent).toContain("Order Service");
+
+    const impactTab = screen.getByRole("tab", { name: /Impact results/ });
+    fireEvent.mouseDown(impactTab);
+    fireEvent.click(impactTab);
+    const table = await screen.findByRole("table");
+    const row = (name: string) => within(table).getByText(name).closest("tr")!;
+    expect(row("Notification Service").textContent).toContain("Confirmed");
+    expect(row("Order Service").textContent).toContain("Possible");
+    expect(row("User Service").textContent).toContain("No detected impact");
+
+    const aiTab = screen.getByRole("tab", { name: /AI recommendations/ });
+    fireEvent.mouseDown(aiTab);
+    fireEvent.click(aiTab);
+    expect(await screen.findByText("Recommended contract tests")).toBeTruthy();
+    expect(screen.getByText("Suggested code changes")).toBeTruthy();
     cleanup();
   });
 
-  it("replays a loaded sample diff and refuses an arbitrary one with a clear message", async () => {
-    const ok = await demoApi.analyze(1, { mode: "diff", diff: (await demoApi.sampleDiff("feature/add-phone-field")).diff });
-    expect(ok.id).toMatch(/^AN-DEMO/);
+  it("replays a prepared diff upload and refuses an arbitrary one with a clear message", async () => {
+    const d = (await demoApi.sampleDiff("feature/rename-customer-phone-column")).diff;
+    const out = await demoApi.uploadChange(new File([d], "phone.diff"), { project_id: 1, source_service: "user-service" });
+    expect(out.kind).toBe("analysis");
+    if (out.kind === "analysis") {
+      expect(out.analysis_id).toMatch(/^AN-DEMO/);
+      expect((await demoApi.analysis(out.analysis_id)).source_service).toBe("user-service");
+    }
     await expect(demoApi.analyze(1, { mode: "diff", diff: "diff --git a/x b/x" })).rejects.toThrow(/live demo/);
+    await expect(demoApi.uploadChange(new File(["PK"], "repo.zip"), {})).rejects.toThrow(/laptop/);
   });
 
-  it("dashboard shows the recorded analyses", async () => {
+  it("history lists analyses and compares two", async () => {
+    const rows = (await demoApi.history()).analyses;
+    expect(rows.length).toBeGreaterThanOrEqual(4);
+    const high = rows.find((r) => r.title === S1)!;
+    const fixed = rows.find((r) => r.title.startsWith("Bonus"))!;
+    const cmp = await demoApi.compare(high.analysis_id, fixed.analysis_id);
+    expect(cmp.risk_delta).toBeLessThan(0);
+    expect(cmp.services.find((s) => s.name === "Notification Service")).toMatchObject({ a: "confirmed", b: "changed" });
+    at("/history");
+    expect(await screen.findByText(/on record/)).toBeTruthy();
+    cleanup();
+  });
+
+  it("dashboard shows the blueprint's counters", async () => {
     at("/dashboard");
+    expect(await screen.findByText("Total services")).toBeTruthy();
+    expect(screen.getByText("Changes detected")).toBeTruthy();
+    expect(screen.getByText("Affected services")).toBeTruthy();
+    expect(screen.getByText("Dependency overview")).toBeTruthy();
     expect(await screen.findByText("Recent analyses")).toBeTruthy();
     cleanup();
   });

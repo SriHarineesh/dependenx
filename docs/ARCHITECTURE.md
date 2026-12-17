@@ -4,7 +4,7 @@
  Browser (React SPA)
    │  fetch /api/*            (no secrets in the browser)
    ▼
- FastAPI  ── api/ (projects, analyses, misc) ── services/ (projects, runner, report_pdf)
+ FastAPI  ── api/ (projects, analyses, misc, blueprint) ── services/ (projects, runner, report_pdf, ai)
    │                                               │
    │                                               ├─ sources.py   git archive / git apply / safe zip+tar / GitHub tarball
    │                                               └─ engine/      pure analysis, no I/O beyond reading snapshot folders
@@ -21,22 +21,28 @@
    - diff: copy the project files, `git apply` the pasted patch into a copy after validating every path.
    - github: download both tarballs through the REST API and extract them safely.
 2. **Change detection** (`changes`): list changed files (git name-status, parsed patch, or GitHub compare).
-3. **Service discovery** (`services`): `engine/scanner.py` finds services (folders with an OpenAPI file or `dependenx.yaml`), their tokens (names, keys, compose service names, env vars), event schemas and compose environment.
+3. **Service discovery** (`services`): `engine/scanner.py` finds services (folders with an OpenAPI file or `dependenx.yaml`), their tokens (names, keys, compose service names, env vars), event schemas, compose environment and SQL files. `engine/database.py` reads `CREATE TABLE` / `ALTER TABLE` in a service's migrations to learn which tables it owns.
 4. **Dependency extraction** (`dependencies`): `engine/pyast.py` walks each service's Python AST:
    - HTTP calls (`client.get/post/...`) whose URL is an f-string or concatenation on a base variable or host that resolves to a service; matched to an OpenAPI operation → `http` dependency, *confirmed*.
    - "fetcher" functions that return `resp.json()` are discovered in two passes so `user = await fetch_user(id)` is tracked.
    - field reads `x["f"]` / `x.get("f")` on fetched values, and propagation of a read value into a returned dict, kwargs or a published event (used for indirect impact).
    - `@subscribe("event")` handlers and `publish_event("event", {...})` producers → `event` dependencies.
    - shared model imports → `shared_model`.
+   - SQL in Python string literals and `.sql` files (read as text with regular expressions, never run) → `database` dependency from the table's owner to each service that queries it, with the columns it names (`SELECT *` means "every column").
    - Manifests (`depends_on`) → `declared`; compose env pointing at another service → `config`. These upgrade to confirmed when code agrees.
    `engine/graph.py` builds a NetworkX DiGraph. **Edges point provider → consumer**, the direction impact travels.
-5. **Impact tracing** (`impact`): `engine/contracts.py` diffs OpenAPI, events, shared models, handler return keys, published keys and config, producing `Change` findings (`C1`, `C2`, …) with before/after evidence. `engine/impact.py` then, per change:
+5. **Impact tracing** (`impact`): `engine/codediff.py` lists changed files with added/removed lines and changed Python function signatures (AST). `engine/contracts.py` diffs OpenAPI, events, shared models, handler return keys, published keys, config and database columns, producing `Change` findings (`C1`, `C2`, …) with before/after evidence. `engine/impact.py` then, per change:
    - **direct**: a consumer whose code reads the changed element on that channel (file + line).
    - **indirect**: the consumer propagates the value into its own output; follow to *its* consumers that read the propagated field (expanded to endpoints sharing the response schema). Depth limit 6, cycle-safe.
    - **potential**: a declared/config dependency with no code call seen.
    - **unaffected**: reachable but nothing reads the changed element (with a note), or no path at all.
-6. **Risk scoring** (`risk`): `engine/risk.py` sums severity of the worst breaking change (or a reduced share when nobody consumes it), consumers by kind × evidence confidence (capped), and the highest criticality among affected services; clamps to 0 to 100. Each factor is returned with its points and reason.
-7. **Report** (`report`): `engine/recommend.py` builds tests and corrective actions; `engine/analyzer.py` assembles the JSON report and graph; the runner stores them and the PDF is rendered on demand with ReportLab.
+   Each service also gets a finding: *confirmed* (code reads the changed element), *possible* (depends on it, no direct reference, or `SELECT *`), *compatible* (depends on it, change is additive), *none*, and its own risk (high/medium/low). These form `impact_table`.
+6. **Risk scoring** (`risk`): `engine/risk.py` adds five factors: breaking API change (max 30), affected dependents (20), schema incompatibility (20), critical service dependency (15) and missing tests (15). LOW 0 to 29, MEDIUM 30 to 59, HIGH 60 to 100. Each factor is returned with its points, maximum and reason. It is a review-priority signal, not a probability.
+7. **Report** (`report`): `engine/recommend.py` builds unit, integration and contract tests and suggested code changes; `engine/explain.py` writes the rule-based explanation and `services/ai.py` optionally rewords it with Gemini (only the evidence is sent; the engine's findings are never changed by the AI); `engine/analyzer.py` assembles the JSON report and graph; the runner stores them and the PDF is rendered on demand with ReportLab.
+
+## Blueprint API
+
+`api/blueprint.py` adds the names from the project blueprint on top of the same runner: `POST /api/repositories/upload` (a ZIP makes a project; a `.diff` starts an analysis on an existing project), `POST /api/analysis/start`, `GET /api/analysis/{id}`, `/api/dependencies/{id}`, `/api/impact/{id}`, `/api/reports/{id}`, `/api/history` and `/api/history/compare?a=&b=`.
 
 ## Data model
 
@@ -44,14 +50,15 @@
 
 ## Frontend
 
-React 19 + TypeScript + Vite + Tailwind v4, shadcn-style components (Radix primitives), React Flow for graphs (client-side layered layout from the backend's nodes and edges), Recharts for dashboard charts. Pages: Landing, Dashboard, Projects, Project detail, Analyze, Analysis result, Explorer. `src/lib/api.ts` is the only place that talks to the backend.
+React 19 + TypeScript + Vite + Tailwind v4, shadcn-style components (Radix primitives), React Flow for graphs (client-side layered layout from the backend's nodes and edges), Recharts for dashboard charts. Pages: Landing, Dashboard, Repository (Analyze), Projects, Project detail, History (with compare), Analysis result (tabs: overview, change workspace, dependency graph, impact results, AI recommendations, risk, evidence), Explorer. `src/lib/api.ts` is the only place that talks to the backend.
 
-Graph encoding: node color by state (changed blue, direct red, indirect amber, potential violet, unaffected grey); edge style by confidence (solid confirmed, dashed inferred, dotted declared); impact path edges are colored and animated.
+Graph encoding: by default node colour by risk (high red, medium orange, low green); the `colour` toggle switches to state colours (changed blue, direct red, indirect amber, potential violet, unaffected grey); edge style by confidence (solid confirmed, dashed inferred, dotted declared); impact path edges are colored and animated.
 
 ## Security
 
 - ZIP/TAR: rejects absolute paths and `..`; never creates symlinks, hard links or device files (only regular files are written); enforces size and file-count limits and checks that headers do not lie about size; strips a single top folder.
 - Uploaded `.git`: config overwritten with a minimal safe one, hooks and `info/attributes` deleted before any git command.
 - Git commands: `core.hooksPath=/dev/null`, `core.fsmonitor=false`, `protocol.file.allow=never`, `diff.external=` and no system/global config.
-- Nothing from an analyzed repository is imported or executed; Python is parsed with `ast` only.
+- Nothing from an analyzed repository is imported or executed; Python is parsed with `ast`, SQL is read as text.
+- The Gemini key, like the GitHub token, stays in server settings.
 - GitHub token lives in server settings only; the API reports whether one is configured, never its value.

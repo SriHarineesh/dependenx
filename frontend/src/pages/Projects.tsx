@@ -104,7 +104,7 @@ export default function Projects() {
   return (
     <div>
       <PageHeader
-        eyebrow="02 · projects"
+        eyebrow="03 · projects"
         title={
           <>
             Repositories <span className="italic">under watch</span>

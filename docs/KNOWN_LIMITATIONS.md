@@ -8,7 +8,9 @@ DependenX is static analysis. It reports evidence it can see and labels how sure
 - **Dynamic URLs and reflection**: a URL built from runtime config, a service registry lookup or `getattr` dispatch is not resolved.
 - **Values passed through many local variables or helper functions** beyond the patterns in `engine/pyast.py` (direct reads, fetcher functions returning `resp.json()`, dict/kwargs propagation) may be missed.
 - **Message brokers** are recognised through the `publish_event` / `@subscribe` pattern and event schema files. Other broker client APIs need an adapter.
-- **gRPC, GraphQL, AsyncAPI, database schemas** are not diffed.
+- **gRPC, GraphQL and AsyncAPI** are not diffed.
+- **SQL** is read with regular expressions, not a full SQL parser. It handles `CREATE TABLE`, `ALTER TABLE ... RENAME/ADD/DROP COLUMN` and column names in `SELECT/INSERT/UPDATE` that sit in Python string literals or `.sql` files. ORMs, query builders and SQL assembled at runtime are not followed. `SELECT *` is reported as *possible*, never *confirmed*.
+- **AI explanations** only reword what the engine found. Without `GEMINI_API_KEY` they are rule-based. The live Gemini call was not tested from the build machine.
 - **Runtime-only behaviour** (feature flags, config served at runtime, traffic that never appears in code) is invisible.
 
 ## How to read results

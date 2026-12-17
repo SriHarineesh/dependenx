@@ -1,13 +1,16 @@
-import { ArrowRight, Boxes, FolderGit2, GitCompareArrows, Network, Siren } from "lucide-react";
+import { ArrowRight, Boxes, FileDiff, GitCompareArrows, Radar, Siren } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AnalysisRow } from "@/components/AnalysisRow";
+import { ServiceGraph } from "@/components/ServiceGraph";
 import { CountUp, EmptyState, ErrorNote, PageHeader, Scribble, Spinner, useReveal } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
-import { LEVEL_HEX } from "@/lib/utils";
+import type { GraphData } from "@/lib/types";
+import { LEVEL_HEX, LEVEL_BANDS } from "@/lib/utils";
 
 const tooltipStyle = {
   background: "var(--color-panel)",
@@ -20,7 +23,17 @@ const tooltipStyle = {
 
 export default function Dashboard() {
   const { data, error, loading } = useLoad(() => api.dashboard(), []);
+  const [overview, setOverview] = useState<{ graph: GraphData; label: string; id?: string } | null>(null);
   useReveal([data]);
+
+  // Dependency overview: the latest finished analysis in risk colours, else the sample architecture.
+  useEffect(() => {
+    if (!data) return;
+    const last = data.recent.find((a) => a.status === "completed");
+    const fallback = () => api.sampleGraph().then((g) => setOverview({ graph: g, label: "ShopLite sample architecture" })).catch(() => setOverview(null));
+    if (last) api.graph(last.id).then((g) => setOverview({ graph: g, label: last.title, id: last.id })).catch(fallback);
+    else fallback();
+  }, [data]);
 
   if (loading && !data)
     return (
@@ -32,11 +45,11 @@ export default function Dashboard() {
   if (!data) return null;
 
   const stats = [
-    { label: "Projects", value: data.projects, icon: FolderGit2, tint: "" },
-    { label: "Services mapped", value: data.services, icon: Boxes, tint: "" },
-    { label: "Dependencies found", value: data.dependencies, icon: Network, tint: "" },
-    { label: "Analyses run", value: data.analyses, icon: GitCompareArrows, tint: "" },
-    { label: "High-risk changes", value: data.high_risk, icon: Siren, tint: "bg-direct text-white" },
+    { label: "Total services", value: data.services, icon: Boxes, tint: "", note: `${data.dependencies} dependencies across ${data.projects} project${data.projects === 1 ? "" : "s"}` },
+    { label: "Changes detected", value: data.changes_detected ?? 0, icon: FileDiff, tint: "", note: "changed files in finished analyses" },
+    { label: "Affected services", value: data.affected_services ?? 0, icon: Radar, tint: "", note: "confirmed, indirect or possible" },
+    { label: "High-risk changes", value: data.high_risk, icon: Siren, tint: "bg-direct text-white", note: "score 60 or more" },
+    { label: "Analyses run", value: data.analyses, icon: GitCompareArrows, tint: "", note: "all time" },
   ];
   const timeline = data.timeline.map((t, i) => ({ ...t, n: i + 1 }));
 
@@ -69,9 +82,35 @@ export default function Dashboard() {
             <div className="mt-4 font-display text-[56px] leading-none">
               <CountUp value={s.value} />
             </div>
+            <div className="mt-1 text-[11.5px] opacity-70">{s.note}</div>
           </Card>
         ))}
       </div>
+
+      <Card className="reveal mt-6">
+        <CardHeader className="flex-row items-center justify-between">
+          <CardTitle>Dependency overview</CardTitle>
+          {overview && (
+            <span className="flex items-center gap-3 text-[12px] text-muted">
+              <span className="font-mono">{overview.label}</span>
+              {overview.id && (
+                <Link to={`/analyses/${overview.id}?tab=dependencies`} className="marker px-1 text-fg">
+                  open →
+                </Link>
+              )}
+            </span>
+          )}
+        </CardHeader>
+        <CardContent>
+          {overview ? (
+            <ServiceGraph data={overview.graph} height={360} colorBy="risk" compact />
+          ) : (
+            <div className="grid h-[200px] place-items-center text-sm text-muted">
+              <Spinner />
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.6fr]">
         <Card className="reveal">
@@ -111,7 +150,7 @@ export default function Dashboard() {
                 <LineChart data={timeline} margin={{ top: 8, right: 12, left: -24, bottom: 0 }}>
                   <CartesianGrid stroke="var(--color-line)" vertical={false} />
                   <XAxis dataKey="n" tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={{ stroke: "var(--color-ink)" }} tickLine={false} />
-                  <YAxis domain={[0, 100]} ticks={[0, 35, 70, 100]} tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis domain={[0, 100]} ticks={[0, ...LEVEL_BANDS.slice(1).map((b) => b.from), 100]} tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v}/100`, "risk"]} labelFormatter={(_, p) => (p?.[0]?.payload as { title?: string })?.title ?? ""} />
                   <Line
                     type="monotone"
@@ -147,7 +186,7 @@ export default function Dashboard() {
                   <Link to="/analyze">Try the sample scenarios</Link>
                 </Button>
               }>
-              The ShopLite sample project is ready with four change scenarios.
+              The ShopLite sample (Payment, Order, Notification and User services) is ready with four change scenarios.
             </EmptyState>
           ) : (
             data.recent.map((a) => <AnalysisRow key={a.id} a={a} />)

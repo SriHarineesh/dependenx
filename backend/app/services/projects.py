@@ -76,13 +76,30 @@ def install_sample(db: Session, project: Project) -> Project:
         project.description = meta["project"]["description"]
     db.commit()
     rescan(db, project)
+    _marker(project).write_text(str(_sample_version()))
     return project
+
+
+def _sample_version() -> int:
+    import yaml
+
+    return int((yaml.safe_load((SAMPLES_DIR / "scenarios.yaml").read_text()).get("project") or {}).get("version", 1))
+
+
+def _marker(project: Project) -> Path:
+    d = project_dir(project)
+    return d.parent / f"{d.name}.sample-version"
 
 
 def ensure_sample_project(db: Session) -> Project:
     existing = db.scalars(select(Project).where(Project.source_type == "sample")).first()
     if existing and existing.repo_path and Path(existing.repo_path).exists():
-        return existing
+        m = _marker(existing)
+        if m.exists() and m.read_text().strip() == str(_sample_version()):
+            return existing
+        # The bundled sample changed: rebuild its repository (older analyses keep their stored reports).
+        existing.name = SAMPLE_NAME
+        existing.description = ""
     if existing is None:
         existing = Project(name=SAMPLE_NAME, description="", source_type="sample")
         db.add(existing)

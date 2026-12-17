@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 
-from .clients import fetch_user, reserve_stock
+from .clients import charge, fetch_user
+from .repository import shipping_address
 
 app = FastAPI(title="Order Service")
 
@@ -11,17 +12,17 @@ ORDERS: dict[int, dict] = {}
 @app.post("/orders", status_code=201)
 async def create_order(body: dict):
     user = await fetch_user(body["user_id"])
-    reservation = await reserve_stock(body["sku"], body["quantity"])
-    if not reservation["reserved"]:
-        raise HTTPException(status_code=409, detail="Out of stock")
-
     order_id = len(ORDERS) + 1
+    total = PRICES[body["sku"]] * body["quantity"]
+    payment = await charge(order_id, user["user_id"], total)
     order = {
         "order_id": order_id,
         "user_id": user["user_id"],
         "customer_name": user["name"],
-        "total": PRICES[body["sku"]] * body["quantity"],
-        "status": "created",
+        "ship_to": shipping_address(user["user_id"]),
+        "total": total,
+        "payment_id": payment["payment_id"],
+        "status": "placed",
     }
     ORDERS[order_id] = order
     return order

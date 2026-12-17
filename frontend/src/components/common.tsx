@@ -91,7 +91,7 @@ export function EvidenceLine({ ev }: { ev: Evidence }) {
     <div className="flex items-start gap-2 rounded-lg border border-line-strong bg-[#1a1813] px-2.5 py-1.5 font-mono text-[11.5px] leading-5 text-[#ece4d2] transition-colors hover:border-ink">
       <FileCode2 className="mt-0.5 size-3.5 shrink-0 text-[#a8a08e]" />
       <div className="min-w-0 flex-1">
-        <span className="text-[#9fb2ff]">{ev.file}</span>
+        <span className="break-all text-[#9fb2ff]">{ev.file}</span>
         {ev.line != null && <span className="text-[#d4f25a]">:{ev.line}</span>}
         {ev.side && <span className="ml-2 rounded bg-white/10 px-1 text-[10px] uppercase text-[#a8a08e]">{ev.side}</span>}
         <span className="ml-2 rounded bg-white/10 px-1 text-[10px] uppercase text-[#a8a08e]">{ev.kind}</span>

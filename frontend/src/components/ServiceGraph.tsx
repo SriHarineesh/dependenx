@@ -17,7 +17,7 @@ import "@xyflow/react/dist/style.css";
 import { Crosshair, Maximize2, Route, X } from "lucide-react";
 import { memo, useEffect, useMemo, useState } from "react";
 import type { AffectedService, DependencyRec, GraphData, GraphEdge, GraphNode } from "@/lib/types";
-import { cn, STATE_HEX, STATE_META } from "@/lib/utils";
+import { cn, RISK_HEX, RISK_LABEL, STATE_HEX, STATE_META } from "@/lib/utils";
 import { ConfidenceBadge, EvidenceLine, StateBadge } from "./common";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -82,12 +82,20 @@ function layout(nodes: GraphNode[], edges: GraphEdge[]): Record<string, { x: num
   return pos;
 }
 
-type ServiceNodeData = { node: GraphNode; dimmed: boolean; selected: boolean; highlighted: boolean };
+export type ColorMode = "risk" | "impact";
+
+/** The colour of a node: by risk band (red / orange / green) or by impact state. */
+export function nodeHex(node: GraphNode, mode: ColorMode): string {
+  if (mode === "risk" && node.risk) return RISK_HEX[node.risk] ?? RISK_HEX.low;
+  return STATE_HEX[node.state] ?? STATE_HEX.unaffected;
+}
+
+type ServiceNodeData = { node: GraphNode; dimmed: boolean; selected: boolean; highlighted: boolean; mode: ColorMode };
 
 const ServiceNode = memo(function ServiceNode({ data }: NodeProps<Node<ServiceNodeData>>) {
-  const { node, dimmed, selected, highlighted } = data;
-  const color = STATE_HEX[node.state] ?? STATE_HEX.unaffected;
-  const affected = node.state !== "unaffected";
+  const { node, dimmed, selected, highlighted, mode } = data;
+  const color = nodeHex(node, mode);
+  const affected = mode === "risk" ? node.risk != null : node.state !== "unaffected";
   return (
     <div
       className={cn(
@@ -106,9 +114,14 @@ const ServiceNode = memo(function ServiceNode({ data }: NodeProps<Node<ServiceNo
       <div className="flex items-center gap-2">
         <span className={cn("size-2.5 shrink-0 rounded-full border border-ink", node.state === "direct" && "pulse-ring")} style={{ background: color }} />
         <span className="truncate text-[13px] font-semibold text-fg">{node.name}</span>
+        {mode === "risk" && node.state === "changed" && (
+          <span className="ml-auto rounded-full border border-ink bg-changed px-1.5 font-mono text-[9px] uppercase text-white">changed</span>
+        )}
       </div>
       <div className="mt-1.5 flex items-center justify-between text-[11px]">
-        <span className="font-mono text-[10.5px]" style={{ color: affected ? color : "var(--color-muted)" }}>{STATE_META[node.state]?.label ?? node.state}</span>
+        <span className="font-mono text-[10.5px]" style={{ color: affected ? color : "var(--color-muted)" }}>
+          {mode === "risk" && node.risk ? `${RISK_LABEL[node.risk] ?? node.risk} · ${node.state === "unaffected" ? "no impact found" : node.state}` : (STATE_META[node.state]?.label ?? node.state)}
+        </span>
         <span className="rounded-full border border-line-strong px-1.5 py-px font-mono text-[10px] text-muted">{node.criticality}</span>
       </div>
       <Handle type="source" position={Position.Right} className="!size-2 !border-[1.5px] !border-ink !bg-elevated" />
@@ -126,6 +139,8 @@ export interface ServiceGraphProps {
   compact?: boolean;
   affected?: AffectedService[];
   className?: string;
+  /** Start in risk colours (red / orange / green) or impact-state colours. */
+  colorBy?: ColorMode;
 }
 
 export function ServiceGraph(props: ServiceGraphProps) {
@@ -138,7 +153,9 @@ export function ServiceGraph(props: ServiceGraphProps) {
 
 const FILTERS = ["changed", "direct", "indirect", "potential", "unaffected"] as const;
 
-function GraphInner({ data, height = 560, compact = false, affected, className }: ServiceGraphProps) {
+function GraphInner({ data, height = 560, compact = false, affected, className, colorBy = "impact" }: ServiceGraphProps) {
+  const hasRisk = data.nodes.some((n) => n.risk);
+  const [mode, setMode] = useState<ColorMode>(colorBy === "risk" && hasRisk ? "risk" : "impact");
   const { fitView } = useReactFlow();
   const [selected, setSelected] = useState<{ type: "node" | "edge"; id: string } | null>(null);
   const [pathIdx, setPathIdx] = useState<number | null>(null);
@@ -168,10 +185,11 @@ function GraphInner({ data, height = 560, compact = false, affected, className }
           dimmed: activePath ? !pathNodes.has(n.id) : false,
           highlighted: pathNodes.has(n.id),
           selected: selected?.type === "node" && selected.id === n.id,
+          mode,
         },
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, positions, activePath, pathNodes, selected, visible],
+    [data, positions, activePath, pathNodes, selected, visible, mode],
   );
 
   const edges: Edge[] = useMemo(
@@ -180,8 +198,13 @@ function GraphInner({ data, height = 560, compact = false, affected, className }
         .filter((e) => byId[e.source] && byId[e.target] && shown(byId[e.source]) && shown(byId[e.target]))
         .map((e) => {
           const onPath = activePath ? pathEdges.has(e.id) : e.on_impact_path;
-          const targetState = byId[e.target]?.state;
-          const color = onPath ? STATE_HEX[targetState === "indirect" ? "indirect" : targetState === "potential" ? "potential" : "direct"] : "#8f8776";
+          const target = byId[e.target];
+          const targetState = target?.state;
+          const color = !onPath
+            ? "#8f8776"
+            : mode === "risk" && target?.risk
+              ? nodeHex(target, "risk")
+              : STATE_HEX[targetState === "indirect" ? "indirect" : targetState === "potential" ? "potential" : "direct"];
           const isSel = selected?.type === "edge" && selected.id === e.id;
           return {
             id: e.id,
@@ -202,7 +225,7 @@ function GraphInner({ data, height = 560, compact = false, affected, className }
           };
         }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, byId, activePath, pathEdges, selected, visible, compact],
+    [data, byId, activePath, pathEdges, selected, visible, compact, mode],
   );
 
   useEffect(() => {
@@ -230,12 +253,12 @@ function GraphInner({ data, height = 560, compact = false, affected, className }
         proOptions={{ hideAttribution: true }}>
         <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="#c9bfa9" />
         {!compact && <Controls showInteractive={false} position="bottom-left" />}
-        {!compact && (
+        {!compact && (typeof height !== "number" || height >= 520) && (
           <MiniMap
             position="bottom-right"
             pannable
             zoomable
-            nodeColor={(n) => STATE_HEX[(n.data as ServiceNodeData).node.state] ?? "#8f8776"}
+            nodeColor={(n) => nodeHex((n.data as ServiceNodeData).node, mode)}
             maskColor="rgba(239,233,221,0.7)"
           />
         )}
@@ -257,6 +280,14 @@ function GraphInner({ data, height = 560, compact = false, affected, className }
                 {f === "unaffected" ? "Unaffected" : f === "potential" ? "Potential" : STATE_META[f].label.split(" ")[0]}
               </button>
             ))}
+            {hasRisk && (
+              <button
+                onClick={() => setMode((m) => (m === "risk" ? "impact" : "risk"))}
+                className="ml-1 rounded-full border border-ink px-2.5 py-1 font-mono text-[10.5px] transition-all hover:bg-lime"
+                title="Switch node colours between risk level and impact state">
+                colour: {mode === "risk" ? "risk" : "impact"}
+              </button>
+            )}
             <Button variant="ghost" size="sm" className="h-7" onClick={() => fitView({ padding: 0.18, duration: 300 })} title="Fit to view">
               <Maximize2 />
             </Button>
@@ -281,7 +312,7 @@ function GraphInner({ data, height = 560, compact = false, affected, className }
         </div>
       )}
 
-      {!compact && <Legend />}
+      {!compact && <Legend mode={mode} />}
 
       {selected && (
         <DetailPanel
@@ -299,15 +330,22 @@ function GraphInner({ data, height = 560, compact = false, affected, className }
   );
 }
 
-function Legend() {
+function Legend({ mode }: { mode: ColorMode }) {
   return (
     <div className="pointer-events-none absolute bottom-3 left-14 hidden flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border-[1.5px] border-ink bg-panel px-3 py-2 text-[11px] text-muted md:flex">
-      {(["changed", "direct", "indirect", "potential", "unaffected"] as const).map((s) => (
-        <span key={s} className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full border border-ink/50" style={{ background: STATE_HEX[s] }} />
-          {STATE_META[s].label}
-        </span>
-      ))}
+      {mode === "risk"
+        ? (["high", "medium", "low"] as const).map((r) => (
+            <span key={r} className="flex items-center gap-1.5">
+              <span className="size-2 rounded-full border border-ink/50" style={{ background: RISK_HEX[r] }} />
+              {r === "low" ? "Low or no detected impact" : `${RISK_LABEL[r]} risk`}
+            </span>
+          ))
+        : (["changed", "direct", "indirect", "potential", "unaffected"] as const).map((s) => (
+            <span key={s} className="flex items-center gap-1.5">
+              <span className="size-2 rounded-full border border-ink/50" style={{ background: STATE_HEX[s] }} />
+              {STATE_META[s].label}
+            </span>
+          ))}
       <span className="flex items-center gap-1.5">
         <svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#5e584c" strokeWidth="1.6" /></svg>confirmed in code
       </span>

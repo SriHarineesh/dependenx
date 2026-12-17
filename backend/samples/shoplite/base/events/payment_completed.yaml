@@ -1,17 +1,17 @@
 name: payment.completed
-description: Published by Payment Service after a payment is captured.
+description: Published by Payment Service after a payment is processed.
 producer: payment-service
 consumers:
   - notification-service
 schema:
   type: object
-  required: [payment_id, order_id, amount, user_id]
+  required: [payment_id, order_id, user_id, amount]
   properties:
     payment_id:
       type: integer
     order_id:
       type: integer
-    amount:
-      type: number
     user_id:
       type: integer
+    amount:
+      type: number

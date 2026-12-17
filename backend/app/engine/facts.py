@@ -7,6 +7,7 @@ from typing import Any, Optional
 # A "channel" is something one service exposes and another consumes:
 #   ("http", provider_key, METHOD, "/normalised/{}/path")
 #   ("event", event_name)
+#   ("db", table_name)
 Channel = tuple
 
 
@@ -30,6 +31,8 @@ def remember_path(ch: Channel, path: str) -> None:
 
 
 def channel_label(ch: Channel) -> str:
+    if ch and ch[0] == "db":
+        return f"table {ch[1]}"
     if ch and ch[0] == "http":
         return f"{ch[2]} {DISPLAY_PATHS.get(tuple(ch), ch[3])}"
     if ch and ch[0] == "event":
@@ -42,7 +45,7 @@ class Evidence:
     file: str
     line: Optional[int]
     snippet: str = ""
-    kind: str = "code"  # code | openapi | event-schema | manifest | config | diff
+    kind: str = "code"  # code | openapi | event-schema | manifest | config | diff | sql
     side: str = ""  # "before" / "after" for contract evidence taken from one version
 
     def to_dict(self) -> dict[str, Any]:
@@ -63,6 +66,10 @@ class ServiceInfo:
     publishes: list[str] = field(default_factory=list)
     consumes: list[str] = field(default_factory=list)
     python_files: list[str] = field(default_factory=list)
+    test_files: list[str] = field(default_factory=list)
+    sql_files: list[str] = field(default_factory=list)
+    db_owns: list[str] = field(default_factory=list)
+    db_reads: list[dict[str, Any]] = field(default_factory=list)  # [{"table": t, "columns": [...]}]
     language: str = "python"
 
     def tokens(self) -> set[str]:
@@ -85,7 +92,9 @@ class ServiceInfo:
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
         d.pop("python_files", None)
+        d.pop("test_files", None)
         d["python_file_count"] = len(self.python_files)
+        d["test_file_count"] = len(self.test_files)
         return d
 
 
@@ -165,7 +174,7 @@ class SharedImport:
 class Dependency:
     consumer: str
     provider: str
-    type: str  # http | event | declared | config | shared_model
+    type: str  # http | event | declared | config | shared_model | database
     confidence: str  # confirmed | inferred | declared
     score: float
     description: str

@@ -28,6 +28,8 @@ export interface GraphNode {
   owner?: string;
   description?: string;
   path?: string;
+  /** Per-service risk for graph colours: high (red), medium (orange), low (green). */
+  risk?: "high" | "medium" | "low";
 }
 
 export interface GraphEdge {
@@ -124,6 +126,7 @@ export interface Analysis {
   base_ref: string | null;
   head_ref: string | null;
   pr_number: number | null;
+  source_service?: string | null;
   steps: Step[];
   risk_score: number | null;
   risk_level: string | null;
@@ -169,17 +172,97 @@ export interface AffectedService {
   notes: string[];
 }
 
+export interface ChangedFile {
+  path: string;
+  status: string;
+  old_path: string | null;
+  additions: number;
+  deletions: number;
+  service: string | null;
+  binary?: boolean;
+  patch?: string | null;
+  truncated?: boolean;
+}
+
+export interface ImpactRow {
+  service: string;
+  name: string;
+  relation: "changed" | "direct" | "indirect" | "none";
+  finding: "changed" | "confirmed" | "possible" | "compatible" | "none";
+  state: string;
+  confidence: string | null;
+  risk: "high" | "medium" | "low";
+  reason: string;
+  evidence: Evidence | null;
+  criticality: string;
+}
+
+export interface RecommendedTest {
+  title: string;
+  kind: string;
+  label?: string;
+  service: string;
+  service_name: string;
+  priority: string;
+  reason: string;
+  change_id: string | null;
+}
+
+export interface FunctionChange {
+  service: string | null;
+  file: string;
+  function: string;
+  kind: "added" | "removed" | "changed";
+  before: string | null;
+  after: string | null;
+  line: number | null;
+}
+
+export interface DbTable {
+  table: string;
+  owner: string | null;
+  file: string;
+  line: number;
+  columns: { name: string; type: string; line: number }[];
+}
+
+export interface AiExplanation {
+  source: "rule-based" | "gemini";
+  model: string | null;
+  summary: string;
+  impact_explanation: string[];
+  evidence: { service: string; file: string; line: number | null; snippet: string }[];
+  potential_failures: string[];
+  recommended_tests: Record<string, string[]>;
+  remediation: string[];
+  disclaimer: string;
+  note?: string;
+}
+
+export interface RiskFactor {
+  key?: string;
+  factor: string;
+  points: number;
+  max?: number;
+  detail: string;
+}
+
 export interface Report {
   meta: Record<string, unknown>;
   summary: Summary;
-  changed_files: { path: string; status: string; old_path: string | null; additions: number; deletions: number; service: string | null }[];
+  changed_files: ChangedFile[];
   changes: Change[];
   breaking_changes: Change[];
   affected_services: AffectedService[];
   dependency_paths: ImpactPath[];
-  risk: { score: number; level: string; factors: { factor: string; points: number; detail: string }[]; explanation: string };
-  recommended_tests: { title: string; kind: string; service: string; service_name: string; priority: string; reason: string; change_id: string | null }[];
-  corrective_actions: { change_id: string; action: string; why: string }[];
+  risk: { score: number; level: string; factors: RiskFactor[]; explanation: string; bands?: Record<string, [number, number]> };
+  impact_table: ImpactRow[];
+  recommended_tests: RecommendedTest[];
+  tests_by_category: Record<string, RecommendedTest[]>;
+  corrective_actions: { change_id: string; action: string; why: string; code?: string | null }[];
+  code_changes: { functions: FunctionChange[] };
+  database: { before: DbTable[]; after: DbTable[] };
+  ai: AiExplanation;
   dependencies: DependencyRec[];
   cycles: string[][];
   services: (Service & { python_file_count: number })[];
@@ -195,6 +278,8 @@ export interface Dashboard {
   analyses: number;
   completed_analyses: number;
   high_risk: number;
+  changes_detected: number;
+  affected_services: number;
   risk_distribution: { level: string; count: number }[];
   recent: Analysis[];
   timeline: { id: string; created_at: string; risk_score: number; risk_level: string; title: string }[];
@@ -206,4 +291,29 @@ export interface Scenario {
   title: string;
   commit: string;
   expected: string;
+  expected_level?: string;
+}
+
+export interface HistoryRow {
+  analysis_id: string;
+  title: string;
+  project: string | null;
+  project_id: number;
+  status: string;
+  mode: string;
+  created_at: string | null;
+  changed_services: string[];
+  risk_level: string | null;
+  risk_score: number | null;
+  affected: number;
+  breaking_changes: number;
+  source_service: string | null;
+}
+
+export interface Comparison {
+  a: HistoryRow & { headline: string };
+  b: HistoryRow & { headline: string };
+  risk_delta: number;
+  services: { name: string; a: string; b: string; changed: boolean }[];
+  factors: { factor: string; a: number; b: number }[];
 }

@@ -1,30 +1,26 @@
-import httpx
 from fastapi import FastAPI
 
+from shared.db import query_one
 from shared.events import subscribe
 
-from .config import USER_SERVICE_URL
+from .clients import fetch_payment
 
 app = FastAPI(title="Notification Service")
 
 OUTBOX: list[dict] = []
 
 
-@app.post("/notifications/welcome/{user_id}", status_code=202)
-async def send_welcome(user_id: int):
-    async with httpx.AsyncClient() as client:
-        resp = await client.get(f"{USER_SERVICE_URL}/users/{user_id}")
-        profile = resp.json()
-    message = {"to": profile["email"], "body": f"Welcome to ShopLite, {profile['name']}!"}
-    OUTBOX.append(message)
-    return {"queued": True, "to": message["to"]}
-
-
 @subscribe("payment.completed")
-def on_payment_completed(event: dict):
-    OUTBOX.append(
-        {
-            "topic": "receipt",
-            "body": f"Payment received for order #{event['order_id']}: {event['amount']:.2f}",
-        }
-    )
+async def on_payment_completed(event: dict):
+    payment = await fetch_payment(event["payment_id"])
+    contact = query_one("SELECT email, phone_number FROM customers WHERE id = %s", event["user_id"])
+    if payment["payment_status"] == "success":
+        text = f"Payment received for order #{event['order_id']}: {event['amount']:.2f}"
+    else:
+        text = f"Payment for order #{event['order_id']} did not go through."
+    OUTBOX.append({"email": contact["email"], "sms": contact["phone_number"], "body": text})
+
+
+@app.get("/notifications/outbox")
+def outbox():
+    return {"messages": OUTBOX}

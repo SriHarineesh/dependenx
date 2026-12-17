@@ -2,26 +2,31 @@
 # replaces the files found under overlays/<overlay>/.
 project:
   name: ShopLite e-commerce (sample)
-  description: Five FastAPI microservices (user, order, payment, notification, inventory) with OpenAPI contracts and one event.
+  description: Four FastAPI microservices (order, payment, notification, user) with OpenAPI contracts, one event and a shared customers table.
   default_branch: main
+  version: 2
 scenarios:
-  - branch: feature/rename-user-id
-    overlay: rename-user-id
-    title: Rename user_id to id in User Service
-    commit: "user-service: rename user_id to id in the User response"
+  - branch: feature/rename-payment-status
+    overlay: rename-payment-status
+    title: "Scenario 1: rename payment_status to status in Payment Service"
+    commit: "payment-service: rename payment_status to status in the Payment response"
     expected: breaking
-  - branch: feature/add-phone-field
-    overlay: add-phone-field
-    title: Add optional phone field to User
-    commit: "user-service: add optional phone to the User response"
+    expected_level: HIGH
+  - branch: feature/add-transaction-description
+    overlay: add-transaction-description
+    title: "Scenario 2: add optional transaction_description to Payment"
+    commit: "payment-service: add optional transaction_description to the Payment response"
     expected: safe
-  - branch: feature/rename-payment-amount
-    overlay: rename-payment-amount
-    title: Rename amount to amount_paid in payment.completed event
-    commit: "payment-service: rename amount to amount_paid in payment.completed"
+    expected_level: LOW
+  - branch: feature/rename-customer-phone-column
+    overlay: rename-customer-phone-column
+    title: "Scenario 3: rename customers.phone_number to phone (database)"
+    commit: "user-service: rename customers.phone_number to phone"
     expected: breaking
-  - branch: feature/rename-user-id-with-consumer-fix
-    overlay: rename-user-id-fixed
-    title: Rename user_id to id, Order Service updated in the same change
-    commit: "user-service + order-service: rename user_id to id and update the consumer"
-    expected: safe
+    expected_level: HIGH
+  - branch: feature/rename-payment-status-with-consumer-fix
+    overlay: rename-payment-status-fixed
+    title: "Bonus: rename payment_status, Notification Service updated in the same change"
+    commit: "payment-service + notification-service: rename payment_status to status and update the consumer"
+    expected: reduced
+    expected_level: MEDIUM

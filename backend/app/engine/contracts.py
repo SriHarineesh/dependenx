@@ -30,6 +30,8 @@ BREAKING_KINDS = {
     "incompatible_request", "removed_shared_model", "removed_event", "renamed_event_field",
     "removed_event_field", "changed_event_field_type", "removed_model_field", "renamed_model_field",
     "changed_model_field_type",
+    # database schema (detected in database.py)
+    "renamed_db_column", "removed_db_column", "changed_db_column_type", "removed_db_table",
 }
 POTENTIALLY_BREAKING = {"response_field_now_optional", "config_changed", "config_removed"}
 

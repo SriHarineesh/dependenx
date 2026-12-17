@@ -1,6 +1,7 @@
-import type { Analysis, Dashboard, GraphData, Project, ProjectDetail, Report, Scenario } from "./types";
+import type { Analysis, Comparison, Dashboard, GraphData, HistoryRow, Project, ProjectDetail, Report, Scenario } from "./types";
 
-const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+/** VITE_API_BASE_URL (the blueprint's name) or VITE_API_URL; empty means same origin (the Vite proxy in dev). */
+const BASE = ((import.meta.env.VITE_API_BASE_URL ?? import.meta.env.VITE_API_URL) as string | undefined)?.replace(/\/$/, "") ?? "";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -29,7 +30,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const json = (body: unknown): RequestInit => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 const realApi = {
-  health: () => request<{ status: string; database: string; github_token_configured: boolean }>("/api/health"),
+  health: () => request<{ status: string; database: string; github_token_configured: boolean; ai?: string }>("/api/health"),
   dashboard: () => request<Dashboard>("/api/dashboard"),
   projects: () => request<Project[]>("/api/projects"),
   project: (id: number) => request<ProjectDetail>(`/api/projects/${id}`),
@@ -43,7 +44,7 @@ const realApi = {
   },
   rescan: (id: number) => request<ProjectDetail>(`/api/projects/${id}/rescan`, { method: "POST" }),
   projectAnalyses: (id: number) => request<Analysis[]>(`/api/projects/${id}/analyses`),
-  analyze: (id: number, body: { mode: "branches" | "diff" | "github"; base_ref?: string; head_ref?: string; diff?: string; pr?: string; github_repo?: string; title?: string }) =>
+  analyze: (id: number, body: { mode: "branches" | "diff" | "github"; base_ref?: string; head_ref?: string; diff?: string; pr?: string; github_repo?: string; title?: string; source_service?: string }) =>
     request<Analysis>(`/api/projects/${id}/analyze`, json(body)),
   analyses: (limit = 50) => request<Analysis[]>(`/api/analyses?limit=${limit}`),
   analysis: (id: string) => request<Analysis>(`/api/analyses/${id}`),
@@ -57,6 +58,20 @@ const realApi = {
   githubStatus: () => request<{ token_configured: boolean; note: string }>("/api/github/status"),
   githubPulls: (owner: string, name: string) =>
     request<{ pulls: { number: number; title: string; head: string; base: string; user: string; url: string }[]; branches: string[] }>(`/api/github/${owner}/${name}/pulls`),
+  /** POST /api/repositories/upload: a .zip creates or refreshes a project, a .diff/.patch starts an analysis. */
+  uploadChange: (file: File, opts: { project_id?: number; name?: string; source_service?: string }) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    if (opts.project_id != null) fd.append("project_id", String(opts.project_id));
+    if (opts.name) fd.append("name", opts.name);
+    if (opts.source_service) fd.append("source_service", opts.source_service);
+    return request<{ kind: "repository"; project_id: number; project: ProjectDetail } | { kind: "analysis"; project_id: number; analysis_id: string; status: string }>(
+      "/api/repositories/upload",
+      { method: "POST", body: fd },
+    );
+  },
+  history: () => request<{ analyses: HistoryRow[] }>("/api/history"),
+  compare: (a: string, b: string) => request<Comparison>(`/api/history/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`),
   reportUrl: (id: string, format: "pdf" | "json") => `${BASE}/api/analyses/${id}/report?format=${format}${format === "json" ? "&download=true" : ""}`,
 };
 

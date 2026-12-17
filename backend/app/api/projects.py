@@ -173,7 +173,8 @@ def analyze(project_id: int, body: AnalyzeRequest, background: BackgroundTasks, 
             raise HTTPException(422, "Give a pull request number, or base and head branches")
         title = title or (f"PR #{pr_number}" if pr_number else f"{body.head_ref} → {body.base_ref}")
     a = Analysis(project_id=p.id, mode=body.mode, title=title, base_ref=body.base_ref, head_ref=body.head_ref,
-                 pr_number=pr_number, diff_text=body.diff if body.mode == "diff" else None, steps=initial_steps(), status="queued")
+                 pr_number=pr_number, diff_text=body.diff if body.mode == "diff" else None, steps=initial_steps(), status="queued",
+                 source_service=body.source_service or None)
     db.add(a)
     db.commit()
     background.add_task(run_analysis, a.id)

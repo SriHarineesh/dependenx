@@ -4,7 +4,7 @@
  *   VITE_API_URL=http://127.0.0.1:8000 npm test
  * Skipped automatically when the backend isn't reachable.
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import App from "@/App";
@@ -42,13 +42,13 @@ describe.runIf(!!API)("DependenX UI against the live API", () => {
     if (!up) ctx.skip();
     at("/");
     expect(await screen.findByText("breaks")).toBeTruthy();
-    await screen.findAllByText("Order Service", undefined, { timeout: 8000 });
+    await screen.findAllByText("Notification Service", undefined, { timeout: 8000 });
   });
 
   it("dashboard shows counts from the database", async (ctx) => {
     if (!up) ctx.skip();
     at("/dashboard");
-    expect(await screen.findByText("Services mapped", undefined, { timeout: 8000 })).toBeTruthy();
+    expect(await screen.findByText("Total services", undefined, { timeout: 8000 })).toBeTruthy();
     expect(await screen.findByText("Recent analyses")).toBeTruthy();
   });
 
@@ -58,33 +58,46 @@ describe.runIf(!!API)("DependenX UI against the live API", () => {
     expect(await screen.findByText("ShopLite e-commerce (sample)", undefined, { timeout: 8000 })).toBeTruthy();
   });
 
-  it("runs the user_id rename scenario from the UI and shows HIGH risk with Order direct and Payment indirect", async (ctx) => {
+  it("runs the payment_status rename from the UI: HIGH, Notification confirmed, Order possible", async (ctx) => {
     if (!up) ctx.skip();
     at("/analyze");
-    const card = await screen.findByText("Rename user_id to id in User Service", undefined, { timeout: 8000 });
+    fireEvent.click(await screen.findByText("Prepared scenarios", undefined, { timeout: 8000 }));
+    const card = await screen.findByText("Scenario 1: rename payment_status to status in Payment Service", undefined, { timeout: 8000 });
     fireEvent.click(card.closest("button")!);
-    await screen.findByText(/Directly affected:/, undefined, { timeout: 15000 });
+    await screen.findByText("In plain words", undefined, { timeout: 15000 });
     expect(screen.getAllByText("HIGH").length).toBeGreaterThan(0);
-    expect(screen.getByText(/Directly affected:/).parentElement!.textContent).toContain("Order Service");
-    expect(screen.getByText(/Indirectly affected:/).parentElement!.textContent).toContain("Payment Service");
-    fireEvent.mouseDown(screen.getByRole("tab", { name: /Risk/ }));
-    fireEvent.click(screen.getByRole("tab", { name: /Risk/ }));
+    const tab = screen.getByRole("tab", { name: /Impact results/ });
+    fireEvent.mouseDown(tab);
+    fireEvent.click(tab);
+    const table = await screen.findByRole("table");
+    expect(within(table).getByText("Notification Service").closest("tr")!.textContent).toContain("Confirmed");
+    expect(within(table).getByText("Order Service").closest("tr")!.textContent).toContain("Possible");
+    const risk = screen.getByRole("tab", { name: /^Risk$/ });
+    fireEvent.mouseDown(risk);
+    fireEvent.click(risk);
     expect(await screen.findByText("Where the points come from")).toBeTruthy();
   });
 
-  it("runs the non-breaking scenario and shows LOW risk", async (ctx) => {
+  it("runs the database scenario and shows HIGH with the schema factor", async (ctx) => {
     if (!up) ctx.skip();
     at("/analyze");
-    const card = await screen.findByText("Add optional phone field to User", undefined, { timeout: 8000 });
+    fireEvent.click(await screen.findByText("Prepared scenarios", undefined, { timeout: 8000 }));
+    const card = await screen.findByText("Scenario 3: rename customers.phone_number to phone (database)", undefined, { timeout: 8000 });
     fireEvent.click(card.closest("button")!);
     await screen.findByText("In plain words", undefined, { timeout: 15000 });
-    expect(screen.getAllByText("LOW").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("HIGH").length).toBeGreaterThan(0);
+  });
+
+  it("history page lists analyses", async (ctx) => {
+    if (!up) ctx.skip();
+    at("/history");
+    await screen.findAllByText(/Scenario 1/, undefined, { timeout: 8000 });
   });
 
   it("explorer draws the architecture graph", async (ctx) => {
     if (!up) ctx.skip();
     at("/explorer");
-    await screen.findAllByText("Inventory Service", undefined, { timeout: 8000 });
+    await screen.findAllByText("User Service", undefined, { timeout: 8000 });
   });
 
   it("logged no React errors", () => {

@@ -1,0 +1,25 @@
+services:
+  user-service:
+    build: ./services/user_service
+    ports: ["8001:8000"]
+  inventory-service:
+    build: ./services/inventory_service
+    ports: ["8005:8000"]
+  order-service:
+    build: ./services/order_service
+    ports: ["8002:8000"]
+    environment:
+      USER_SERVICE_URL: http://user-service:8000
+      INVENTORY_SERVICE_URL: http://inventory-service:8000
+  payment-service:
+    build: ./services/payment_service
+    ports: ["8003:8000"]
+    environment:
+      ORDER_SERVICE_URL: http://order-service:8000
+      EVENT_BUS_URL: http://event-bus:4222
+  notification-service:
+    build: ./services/notification_service
+    ports: ["8004:8000"]
+    environment:
+      USER_SERVICE_URL: http://user-service:8000
+      EVENT_BUS_URL: http://event-bus:4222

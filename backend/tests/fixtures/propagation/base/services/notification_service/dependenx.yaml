@@ -1,0 +1,10 @@
+name: Notification Service
+key: notification-service
+owner: team-engagement
+criticality: medium
+description: Sends order and payment updates.
+depends_on:
+  - service: user-service
+    reason: Looks up the recipient's name and email
+consumes:
+  - payment.completed

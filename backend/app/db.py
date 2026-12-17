@@ -46,3 +46,10 @@ def init_db() -> None:
     from . import models  # noqa: F401 - register tables
 
     Base.metadata.create_all(engine)
+    # Additive columns added after the first release.
+    from sqlalchemy import inspect, text
+
+    cols = {c["name"] for c in inspect(engine).get_columns("analyses")}
+    if "source_service" not in cols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE analyses ADD COLUMN source_service VARCHAR(120)"))

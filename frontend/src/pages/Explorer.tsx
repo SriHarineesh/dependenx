@@ -44,7 +44,7 @@ export default function Explorer() {
   return (
     <div>
       <PageHeader
-        eyebrow="04 · dependency explorer"
+        eyebrow="05 · dependency explorer"
         title={
           <>
             Follow the <span className="italic">wires</span>
@@ -82,7 +82,7 @@ export default function Explorer() {
       />
       {err && <ErrorNote>{err}</ErrorNote>}
       {loading && <Spinner className="size-6" />}
-      {!loading && graph && graph.nodes.length > 0 && <ServiceGraph data={graph} height="calc(100vh - 290px)" affected={affected} />}
+      {!loading && graph && graph.nodes.length > 0 && <ServiceGraph key={source} data={graph} height="calc(100vh - 290px)" affected={affected} colorBy={source.startsWith("a:") ? "risk" : "impact"} />}
       {!loading && (!graph || graph.nodes.length === 0) && !err && <EmptyState title="Nothing to draw yet">This project has no scanned services. Upload a ZIP or open the sample.</EmptyState>}
     </div>
   );

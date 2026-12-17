@@ -7,9 +7,10 @@ import { Logo } from "./common";
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard", n: "01" },
-  { to: "/projects", label: "Projects", n: "02" },
-  { to: "/analyze", label: "Analyze", n: "03" },
-  { to: "/explorer", label: "Explorer", n: "04" },
+  { to: "/analyze", label: "Repository", n: "02" },
+  { to: "/projects", label: "Projects", n: "03" },
+  { to: "/history", label: "History", n: "04" },
+  { to: "/explorer", label: "Explorer", n: "05" },
 ];
 
 export function Layout() {
@@ -89,7 +90,7 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-6 text-xs text-muted">
-        <span className="font-mono">DependenX · static change impact analysis · v0.1</span>
+        <span className="font-mono">DependenX · change impact analysis for microservices · v2.0</span>
         <span className="font-hand text-lg text-fg/70">results are evidence, not guarantees ✎</span>
       </footer>
     </div>

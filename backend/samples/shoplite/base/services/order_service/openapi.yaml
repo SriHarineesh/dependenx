@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Order Service
-  version: 3.2.0
+  version: 2.2.0
 paths:
   /orders:
     post:
@@ -14,7 +14,7 @@ paths:
               $ref: "#/components/schemas/NewOrder"
       responses:
         "201":
-          description: Created order
+          description: Placed order
           content:
             application/json:
               schema:
@@ -49,7 +49,7 @@ components:
           type: integer
     Order:
       type: object
-      required: [order_id, user_id, customer_name, total, status]
+      required: [order_id, user_id, total, status]
       properties:
         order_id:
           type: integer
@@ -57,7 +57,11 @@ components:
           type: integer
         customer_name:
           type: string
+        ship_to:
+          type: string
         total:
           type: number
+        payment_id:
+          type: integer
         status:
           type: string

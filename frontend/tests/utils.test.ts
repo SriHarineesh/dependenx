@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cn, LEVEL_HEX, STATE_HEX, STATE_META, timeAgo } from "@/lib/utils";
+import { cn, FINDING_META, LEVEL_BANDS, LEVEL_HEX, RISK_HEX, STATE_HEX, STATE_META, timeAgo } from "@/lib/utils";
 
 describe("utils", () => {
   it("merges class names, later Tailwind classes win", () => {
@@ -16,5 +16,12 @@ describe("utils", () => {
       expect(STATE_META[s].label.length).toBeGreaterThan(0);
     }
     for (const l of ["LOW", "MEDIUM", "HIGH"]) expect(LEVEL_HEX[l]).toMatch(/^#/);
+  });
+  it("uses the blueprint's risk bands and graph colours", () => {
+    expect(LEVEL_BANDS.map((b) => `${b.level} ${b.from}-${b.to}`)).toEqual(["LOW 0-29", "MEDIUM 30-59", "HIGH 60-100"]);
+    expect(RISK_HEX.high).toBe(STATE_HEX.direct); // red
+    expect(RISK_HEX.medium).toBe(STATE_HEX.indirect); // orange
+    expect(RISK_HEX.low).toBe(LEVEL_HEX.LOW); // green
+    for (const f of ["changed", "confirmed", "possible", "compatible", "none"]) expect(FINDING_META[f].label.length).toBeGreaterThan(0);
   });
 });

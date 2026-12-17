@@ -21,6 +21,7 @@ from typing import Any, Optional
 import networkx as nx
 
 from .contracts import BREAKING_KINDS, POTENTIALLY_BREAKING, ContractChange
+from .database import DB_KINDS, trace_db_change
 from .dependencies import SystemModel
 from .facts import Channel, Evidence, channel_label
 from .graph import build_graph, cycles, dependency_paths, downstream
@@ -110,6 +111,9 @@ def trace_impact(base: SystemModel, head: SystemModel, changes: list[ContractCha
             continue
         bucket = per_change.setdefault(c.id, {"direct": [], "indirect": [], "potential": [], "checked": []})
         provider = c.service
+        if c.kind in DB_KINDS:
+            trace_db_change(c, head.db, impacts, bucket, name, record_path)
+            continue
 
         # ---------------- direct consumers
         direct_hits: list[tuple[str, list[Evidence], Optional[str]]] = []
@@ -229,13 +233,27 @@ def trace_impact(base: SystemModel, head: SystemModel, changes: list[ContractCha
                         "evidence": [e.to_dict() for e in d.evidence], "path": [provider, d.consumer]})
                     if d.consumer not in bucket["potential"]:
                         bucket["potential"].append(d.consumer)
-            # Callers of the same operation that do not read the field: checked, not flagged.
+            # Callers of the same operation that do not read the field: a possible impact (they depend on
+            # the changed API), unless their code already reads the new name, which shows they migrated.
             if c.field:
                 for call in all_calls:
                     if call.channel == c.channel and call.service not in hit and call.service != provider:
                         fields = sorted({r.field for r in all_reads if r.service == call.service and r.channel == c.channel})
-                        note = (f"Calls {channel_label(c.channel)} ({call.file}:{call.line}) but reads only "
-                                f"{', '.join(repr(f) for f in fields) if fields else 'no fields'}; it does not read '{c.field}'.")
+                        read_txt = ", ".join(repr(f) for f in fields) if fields else "no fields"
+                        if c.breaking and not (c.new and c.new in fields) and call.service in impacts and impacts[call.service].state != "changed":
+                            impacts[call.service].bump("potential", "uncertain")
+                            expl = (f"{name(call.service)} calls the changed operation {channel_label(c.channel)} ({call.file}:{call.line}) and reads "
+                                    f"{read_txt}. No reference to '{c.field}' was found, so it is not expected to break, but it depends on the "
+                                    f"modified API. Run its integration test before merging.")
+                            if not any(r["explanation"] == expl for r in impacts[call.service].reasons):
+                                impacts[call.service].reasons.append({"change_id": c.id, "type": "possible", "confidence": "uncertain",
+                                                                      "explanation": expl, "evidence": [Evidence(call.file, call.line, call.snippet, "code").to_dict()],
+                                                                      "path": [provider, call.service]})
+                            if call.service not in bucket["potential"]:
+                                bucket["potential"].append(call.service)
+                            continue
+                        note = (f"Calls {channel_label(c.channel)} ({call.file}:{call.line}) and reads {read_txt}"
+                                + (f", including the new name '{c.new}', so it already matches the change." if c.new and c.new in fields else f"; it does not read '{c.field}'."))
                         if note not in impacts[call.service].notes:
                             impacts[call.service].notes.append(note)
                         if call.service not in bucket["checked"]:

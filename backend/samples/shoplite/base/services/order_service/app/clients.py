@@ -1,6 +1,6 @@
 import httpx
 
-from .config import INVENTORY_SERVICE_URL, USER_SERVICE_URL
+from .config import PAYMENT_SERVICE_URL, USER_SERVICE_URL
 
 
 async def fetch_user(user_id: int) -> dict:
@@ -10,11 +10,11 @@ async def fetch_user(user_id: int) -> dict:
         return resp.json()
 
 
-async def reserve_stock(sku: str, quantity: int) -> dict:
+async def charge(order_id: int, user_id: int, amount: float) -> dict:
     async with httpx.AsyncClient() as client:
         resp = await client.post(
-            f"{INVENTORY_SERVICE_URL}/inventory/reserve",
-            json={"sku": sku, "quantity": quantity},
+            f"{PAYMENT_SERVICE_URL}/payments",
+            json={"order_id": order_id, "user_id": user_id, "amount": amount},
         )
         resp.raise_for_status()
         return resp.json()

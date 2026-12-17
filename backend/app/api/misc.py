@@ -21,7 +21,8 @@ router = APIRouter(tags=["meta"])
 def health(db: Session = Depends(get_db)):
     db.execute(select(1))
     s = get_settings()
-    return {"status": "ok", "database": s.db_url.split(":", 1)[0], "github_token_configured": bool(s.github_token), "version": "1.0.0"}
+    return {"status": "ok", "database": s.db_url.split(":", 1)[0], "github_token_configured": bool(s.github_token),
+            "ai": "gemini" if s.gemini_api_key else "rule-based", "version": "2.0.0"}
 
 
 @router.get("/api/dashboard")
@@ -38,6 +39,9 @@ def dashboard(db: Session = Depends(get_db)):
         "analyses": db.scalar(select(func.count()).select_from(Analysis)) or 0,
         "completed_analyses": db.scalar(select(func.count()).select_from(Analysis).where(Analysis.status == "completed")) or 0,
         "high_risk": dist["HIGH"],
+        "changes_detected": sum((a.summary or {}).get("changed_files", 0) for a in db.scalars(completed)),
+        "affected_services": sum(len((a.summary or {}).get("direct", [])) + len((a.summary or {}).get("indirect", [])) + len((a.summary or {}).get("potential", []))
+                                 for a in db.scalars(completed)),
         "risk_distribution": [{"level": k, "count": v} for k, v in dist.items()],
         "recent": [analysis_out(a).model_dump(mode="json") for a in recent],
         "timeline": timeline,

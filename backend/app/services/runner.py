@@ -102,8 +102,20 @@ def run_analysis(analysis_id: str) -> None:
         else:
             raise SourceError(f"Unknown mode {a.mode}")
 
+        meta["source_service"] = a.source_service
         result = analyze_snapshots(base_dir, head_dir, changed, meta, progress)
         report = result["report"]
+        if a.source_service:
+            keys = {s["key"]: s["name"] for s in report["services"]}
+            names = {v: k for k, v in keys.items()}
+            chosen = a.source_service if a.source_service in keys else names.get(a.source_service)
+            if chosen and chosen not in report["summary"]["changed_service_keys"]:
+                report["warnings"].append(
+                    f"You selected {keys.get(chosen, a.source_service)} as the source service, but the diff changes "
+                    f"{', '.join(report['summary']['changed_services']) or 'no recognised service'}. Results follow the diff.")
+        from .ai import enhance
+
+        report["ai"] = enhance(report)
         report["meta"].update({"title": a.title, "base_ref": a.base_ref, "head_ref": a.head_ref, "pr_number": a.pr_number,
                                "created_at": a.created_at.isoformat() if a.created_at else None, "github_repo": project.github_repo})
         a.report, a.graph = report, result["graph"]

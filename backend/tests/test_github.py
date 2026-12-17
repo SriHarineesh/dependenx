@@ -41,7 +41,7 @@ def fake_github(tmp_path, monkeypatch):
     head = tmp_path / "gh-head"
     shutil.copytree(SAMPLES / "base", base)
     shutil.copytree(SAMPLES / "base", head)
-    shutil.copytree(SAMPLES / "overlays" / "rename-user-id", head, dirs_exist_ok=True)
+    shutil.copytree(SAMPLES / "overlays" / "rename-payment-status", head, dirs_exist_ok=True)
     tars = {"main": _tarball(base), "sha-base": _tarball(base), "sha-head": _tarball(head)}
     seen_auth = []
 
@@ -51,15 +51,16 @@ def fake_github(tmp_path, monkeypatch):
         if p == "/repos/acme/shop":
             return httpx.Response(200, json={"default_branch": "main"})
         if p == "/repos/acme/shop/pulls/7":
-            return httpx.Response(200, json={"title": "Rename user_id", "base": {"ref": "main", "sha": "sha-base"},
+            return httpx.Response(200, json={"title": "Rename payment_status", "base": {"ref": "main", "sha": "sha-base"},
                                              "head": {"ref": "feature/rename", "sha": "sha-head", "repo": {"name": "shop", "owner": {"login": "acme"}}}})
         if p.startswith("/repos/acme/shop/tarball/"):
             ref = p.rsplit("/", 1)[1]
             return httpx.Response(200, content=tars[ref]) if ref in tars else httpx.Response(404)
         if p == "/repos/acme/shop/compare/sha-base...sha-head":
             return httpx.Response(200, json={"files": [
-                {"filename": "services/user_service/openapi.yaml", "status": "modified", "additions": 3, "deletions": 3},
-                {"filename": "services/user_service/app/main.py", "status": "modified", "additions": 2, "deletions": 2}],
+                {"filename": "services/payment_service/openapi.yaml", "status": "modified", "additions": 3, "deletions": 3},
+                {"filename": "services/payment_service/app/main.py", "status": "modified", "additions": 2, "deletions": 2},
+                {"filename": "services/payment_service/app/gateway.py", "status": "modified", "additions": 2, "deletions": 2}],
                 "merge_base_commit": {"sha": "sha-base"}, "commits": [{"sha": "sha-head"}]})
         if p == "/repos/acme/private":
             return httpx.Response(404, json={"message": "Not Found"})
@@ -74,7 +75,7 @@ def test_github_pr_analysis_end_to_end(client, fake_github):
     r = client.post("/api/projects", json={"name": "Shop on GitHub", "source": "github", "github_repo": "https://github.com/acme/shop"})
     assert r.status_code == 201, r.text
     p = r.json()
-    assert p["github_repo"] == "acme/shop" and p["service_count"] == 5
+    assert p["github_repo"] == "acme/shop" and p["service_count"] == 4
     a = client.post(f"/api/projects/{p['id']}/analyze", json={"mode": "github", "pr": "https://github.com/acme/shop/pull/7"}).json()
     for _ in range(100):
         a = client.get(f"/api/analyses/{a['id']}").json()
@@ -85,7 +86,7 @@ def test_github_pr_analysis_end_to_end(client, fake_github):
     assert a["risk_level"] == "HIGH" and a["title"].startswith("PR #7")
     report = client.get(f"/api/analyses/{a['id']}/report").json()
     states = {s["service"]: s["state"] for s in report["affected_services"]}
-    assert states["order-service"] == "direct" and states["payment-service"] == "indirect"
+    assert states["notification-service"] == "direct" and states["order-service"] == "potential"
     # No token configured in tests, so no Authorization header was ever sent.
     assert all(h is None for h in fake_github)
 

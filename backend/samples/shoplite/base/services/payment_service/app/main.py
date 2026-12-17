@@ -1,31 +1,35 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 from shared.events import publish_event
 
-from .clients import fetch_order
+from .gateway import process_payment
 
 app = FastAPI(title="Payment Service")
 
-PAYMENTS: list[dict] = []
+PAYMENTS: dict[int, dict] = {}
 
 
 @app.post("/payments", status_code=201)
-async def create_payment(body: dict):
-    order = await fetch_order(body["order_id"])
+def create_payment(body: dict):
+    result = process_payment(body["amount"])
+    payment_id = len(PAYMENTS) + 1
     payment = {
-        "payment_id": len(PAYMENTS) + 1,
-        "order_id": order["order_id"],
-        "amount": order["total"],
-        "charged_user": order["user_id"],
+        "payment_id": payment_id,
+        "order_id": body["order_id"],
+        "amount": body["amount"],
+        "payment_status": result["payment_status"],
     }
-    PAYMENTS.append(payment)
+    PAYMENTS[payment_id] = payment
     publish_event(
         "payment.completed",
-        {
-            "payment_id": payment["payment_id"],
-            "order_id": order["order_id"],
-            "amount": order["total"],
-            "user_id": order["user_id"],
-        },
+        {"payment_id": payment_id, "order_id": body["order_id"], "user_id": body["user_id"], "amount": body["amount"]},
     )
+    return payment
+
+
+@app.get("/payments/{payment_id}")
+def get_payment(payment_id: int):
+    payment = PAYMENTS.get(payment_id)
+    if payment is None:
+        raise HTTPException(status_code=404, detail="Payment not found")
     return payment
