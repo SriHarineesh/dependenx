@@ -17,6 +17,7 @@ import {
   TriangleAlert,
   Waypoints,
   Wrench,
+  Languages,
   X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -425,6 +426,30 @@ function Results({ a, report, graph }: { a: Analysis; report: Report; graph: Gra
                       </li>
                     ))}
                   </ul>
+                </Card>
+              )}
+              {report.coverage && report.coverage.languages.length > 0 && (
+                <Card className="p-5">
+                  <CardTitle className="flex items-center gap-2">
+                    <Languages className="size-3.5" /> Languages read
+                  </CardTitle>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {report.coverage.languages.map((l) => (
+                      <span
+                        key={l.language}
+                        title={`${l.files} file(s), ${l.how}. Services: ${l.services.join(", ")}`}
+                        className="rounded-full border border-line bg-panel-2 px-2.5 py-0.5 font-mono text-[11.5px] transition-colors hover:border-fg"
+                      >
+                        {l.language} · {l.files}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[12.5px] text-muted">
+                    Python is parsed with its syntax tree; every other language is read as text for addresses, URLs, gRPC clients, routes and field names.
+                    {report.coverage.not_read.length > 0 && (
+                      <> Not read: {report.coverage.not_read.map((n) => `${n.extension} (${n.files})`).join(", ")}.</>
+                    )}
+                  </p>
                 </Card>
               )}
               {report.warnings.length > 0 && (

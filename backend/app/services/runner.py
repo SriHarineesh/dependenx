@@ -105,19 +105,11 @@ def run_analysis(analysis_id: str) -> None:
         meta["source_service"] = a.source_service
         result = analyze_snapshots(base_dir, head_dir, changed, meta, progress)
         report = result["report"]
-        if a.source_service:
-            keys = {s["key"]: s["name"] for s in report["services"]}
-            names = {v: k for k, v in keys.items()}
-            chosen = a.source_service if a.source_service in keys else names.get(a.source_service)
-            if chosen and chosen not in report["summary"]["changed_service_keys"]:
-                report["warnings"].append(
-                    f"You selected {keys.get(chosen, a.source_service)} as the source service, but the diff changes "
-                    f"{', '.join(report['summary']['changed_services']) or 'no recognised service'}. Results follow the diff.")
-        from .ai import enhance
-
-        report["ai"] = enhance(report)
-        report["meta"].update({"title": a.title, "base_ref": a.base_ref, "head_ref": a.head_ref, "pr_number": a.pr_number,
-                               "created_at": a.created_at.isoformat() if a.created_at else None, "github_repo": project.github_repo})
+        try:
+            _finish_report(a, report)
+        except Exception as exc:  # noqa: BLE001 - the analysis itself is done; keep it
+            log.warning("report finishing step failed for %s: %s", a.id, exc)
+            report.setdefault("warnings", []).append("The final touches to this report could not be applied; the results above are complete.")
         a.report, a.graph = report, result["graph"]
         a.summary = report["summary"]
         a.risk_score, a.risk_level = result["risk"]["score"], result["risk"]["level"]
@@ -125,20 +117,41 @@ def run_analysis(analysis_id: str) -> None:
         db.commit()
         log.info("analysis %s completed: %s %s", a.id, a.risk_score, a.risk_level)
     except Exception as exc:  # noqa: BLE001 - recorded on the analysis
-        db.rollback()
-        a = db.get(Analysis, analysis_id)
-        if a is not None:
-            steps = [dict(s) for s in (a.steps or initial_steps())]
-            for s in steps:
-                if s["status"] == "running":
-                    s["status"], s["finished_at"] = "failed", _ts()
-            a.steps = steps
-            a.status, a.finished_at = "failed", datetime.now(timezone.utc)
-            a.error = str(exc) if isinstance(exc, SourceError) else f"Internal error: {exc}"
-            db.commit()
-        if not isinstance(exc, SourceError):
-            log.error("analysis %s failed\n%s", analysis_id, traceback.format_exc())
+        _fail(db, analysis_id, exc)
     finally:
         db.close()
-        if work:
+        if work is not None:
             shutil.rmtree(work, ignore_errors=True)
+
+
+def _finish_report(a: Analysis, report: dict) -> None:
+    project = a.project
+    if a.source_service:
+        keys = {s["key"]: s["name"] for s in report["services"]}
+        names = {v: k for k, v in keys.items()}
+        chosen = a.source_service if a.source_service in keys else names.get(a.source_service)
+        if chosen and chosen not in report["summary"]["changed_service_keys"]:
+            report["warnings"].append(
+                f"You selected {keys.get(chosen, a.source_service)} as the source service, but the diff changes "
+                f"{', '.join(report['summary']['changed_services']) or 'no recognised service'}. Results follow the diff.")
+    from .ai import enhance
+
+    report["ai"] = enhance(report)
+    report["meta"].update({"title": a.title, "base_ref": a.base_ref, "head_ref": a.head_ref, "pr_number": a.pr_number,
+                           "created_at": a.created_at.isoformat() if a.created_at else None, "github_repo": project.github_repo})
+
+
+def _fail(db, analysis_id: str, exc: Exception) -> None:
+    db.rollback()
+    a = db.get(Analysis, analysis_id)
+    if a is not None:
+        steps = [dict(s) for s in (a.steps or initial_steps())]
+        for s in steps:
+            if s["status"] == "running":
+                s["status"], s["finished_at"] = "failed", _ts()
+        a.steps = steps
+        a.status, a.finished_at = "failed", datetime.now(timezone.utc)
+        a.error = str(exc) if isinstance(exc, SourceError) else f"Internal error: {exc}"
+        db.commit()
+    if not isinstance(exc, SourceError):
+        log.error("analysis %s failed\n%s", analysis_id, traceback.format_exc())

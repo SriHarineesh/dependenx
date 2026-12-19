@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from .contracts import Operation, operations_for
 from .database import DbFacts, database_dependencies, scan_database
 from .grpc import GrpcFacts, grpc_dependencies, scan_grpc
+from .polyglot import compose_links, text_dependencies
 from .facts import Dependency, Evidence, channel_label, norm_path
 from .pyast import CodeFacts, ServiceCodeAnalyzer
 from .scanner import RepoScan, compose_environment
@@ -23,22 +24,41 @@ class SystemModel:
     dependencies: list[Dependency] = field(default_factory=list)
     db: DbFacts = field(default_factory=DbFacts)
     grpc: GrpcFacts = field(default_factory=GrpcFacts)
+    notes: list[str] = field(default_factory=list)  # steps that were skipped or only partly done
 
     def op(self, provider: str, method: str, path: str) -> Operation | None:
         return self.operations.get(provider, {}).get((method, norm_path(path)))
+
+
+def _safe(model: "SystemModel", step: str, fn, default):
+    """Run one extraction step; if it fails, note it and carry on with what the other steps found."""
+    try:
+        return fn()
+    except Exception as exc:  # noqa: BLE001 - one reader must never stop the whole analysis
+        model.notes.append(f"{step} could not be completed ({type(exc).__name__}: {str(exc)[:120]}); the rest of the analysis went ahead without it.")
+        return default
 
 
 def build_model(scan: RepoScan) -> SystemModel:
     model = SystemModel(scan=scan)
     for key, svc in scan.services.items():
         if svc.openapi_file:
-            model.operations[key] = operations_for(key, svc.openapi_file, scan.read(svc.openapi_file))
+            model.operations[key] = _safe(model, f"OpenAPI file {svc.openapi_file}", lambda: operations_for(key, svc.openapi_file, scan.read(svc.openapi_file)), {})
         analyzer = ServiceCodeAnalyzer(key, scan.resolve_service_ref)
         files = {f: scan.read(f) for f in svc.python_files}
-        model.code[key] = analyzer.analyse(files)
-    model.db = scan_database(scan)
-    model.grpc = scan_grpc(scan)
-    model.dependencies = extract_dependencies(model) + database_dependencies(scan, model.db) + grpc_dependencies(scan, model.grpc)
+        model.code[key] = _safe(model, f"Python analysis of {svc.name}", lambda: analyzer.analyse(files), CodeFacts())
+    model.db = _safe(model, "SQL schema", lambda: scan_database(scan), DbFacts())
+    model.grpc = _safe(model, "gRPC contracts", lambda: scan_grpc(scan), GrpcFacts())
+    deps = (_safe(model, "Python dependencies", lambda: extract_dependencies(model), [])
+            + _safe(model, "database dependencies", lambda: database_dependencies(scan, model.db), [])
+            + _safe(model, "gRPC dependencies", lambda: grpc_dependencies(scan, model.grpc), []))
+    # Any language: URLs, service address variables and declared clients read as text. Only pairs that the
+    # deeper readers above did not already connect are added, so their evidence stays the primary one.
+    pairs = {(d.consumer, d.provider) for d in deps}
+    text, notes = _safe(model, "text search of code and config", lambda: text_dependencies(scan), ([], []))
+    model.notes += notes
+    deps += [d for d in text + _safe(model, "compose links", lambda: compose_links(scan), []) if (d.consumer, d.provider) not in pairs]
+    model.dependencies = deps
     return model
 
 

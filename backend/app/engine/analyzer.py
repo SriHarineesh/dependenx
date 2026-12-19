@@ -12,6 +12,7 @@ from .contracts import (
 from .codediff import file_patch, signature_changes
 from .database import diff_database, schema_summary
 from .grpc import diff_grpc
+from .polyglot import diff_code
 from .dependencies import build_model
 from .explain import explain_report
 from .facts import Evidence, channel_label
@@ -64,6 +65,17 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
     head_model = build_model(head_scan)
     progress("dependencies", "done", f"{len(head_model.dependencies)} dependency record(s)")
 
+    step_notes: list[str] = list(dict.fromkeys(base_model.notes + head_model.notes))
+
+    def guard(label: str, fn, default=None):
+        """One reader failing must not stop the analysis: note it and continue with the rest."""
+        try:
+            return fn()
+        except Exception as exc:  # noqa: BLE001
+            log.exception("analysis step failed: %s", label)
+            step_notes.append(f"{label} could not be completed ({type(exc).__name__}); the analysis went on without it.")
+            return default
+
     col = ChangeCollector()
     touched = set(changed_paths)
     for key in services:
@@ -72,27 +84,29 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
         bf = b.openapi_file if b else None
         hf = h.openapi_file if h else None
         if (bf and bf in touched) or (hf and hf in touched):
-            diff_openapi(key, (bf, base_scan.read(bf)) if bf else None, (hf, head_scan.read(hf)) if hf else None, col)
+            guard(f"OpenAPI comparison for {key}", lambda: diff_openapi(key, (bf, base_scan.read(bf)) if bf else None, (hf, head_scan.read(hf)) if hf else None, col))
     event_files = {e.file for e in base_scan.events.values()} | {e.file for e in head_scan.events.values()}
     if event_files & touched:
-        diff_events(base_scan.events, head_scan.events, col)
+        guard("Event schema comparison", lambda: diff_events(base_scan.events, head_scan.events, col))
     for f in sorted(set(base_scan.shared_python) | set(head_scan.shared_python)):
         if f in touched:
-            diff_shared_models(f, shared_model_fields(base_scan.read(f)), shared_model_fields(head_scan.read(f)), col)
+            guard(f"Shared model comparison for {f}", lambda: diff_shared_models(f, shared_model_fields(base_scan.read(f)), shared_model_fields(head_scan.read(f)), col))
     for key in services:
         bfiles = set(base_scan.services[key].python_files) if key in base_scan.services else set()
         hfiles = set(head_scan.services[key].python_files) if key in head_scan.services else set()
         if (bfiles | hfiles) & touched and key in base_model.code and key in head_model.code:
-            diff_route_keys(key, base_model.code[key].routes, head_model.code[key].routes, col, {})
-            diff_published_keys(base_model.code[key].events, head_model.code[key].events, col)
+            guard(f"Python handler comparison for {key}", lambda: (diff_route_keys(key, base_model.code[key].routes, head_model.code[key].routes, col, {}),
+                                                                   diff_published_keys(base_model.code[key].events, head_model.code[key].events, col)))
     # Database schema changes (SQL migrations / schema files)
     if set(base_scan.sql_files + head_scan.sql_files) & touched:
-        diff_database(base_model.db, head_model.db, col, base_scan, head_scan)
+        guard("SQL schema comparison", lambda: diff_database(base_model.db, head_model.db, col, base_scan, head_scan))
     # gRPC / protobuf contracts
     if set(base_scan.proto_files + head_scan.proto_files) & touched:
-        diff_grpc(base_scan, head_scan, touched, base_model.grpc, head_model.grpc, col)
+        guard("Protobuf comparison", lambda: diff_grpc(base_scan, head_scan, touched, base_model.grpc, head_model.grpc, col))
+    # Any other language: renamed or removed fields and removed routes, from the changed lines
+    guard("Line-level change detection", lambda: diff_code(base_scan, head_scan, changed, col))
     # Configuration changes (docker-compose environment)
-    benv, henv = compose_environment(base_scan), compose_environment(head_scan)
+    benv, henv = guard("docker-compose settings", lambda: (compose_environment(base_scan), compose_environment(head_scan)), ({}, {}))
     if set(base_scan.compose_files + head_scan.compose_files) & touched:
         for svc in set(benv) | set(henv):
             for var, (val, file, line) in benv.get(svc, {}).items():
@@ -109,7 +123,18 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
                                 f"{sum(1 for c in col.changes if c.breaking)} breaking")
 
     progress("impact", "running", None)
-    impact = trace_impact(base_model, head_model, col.changes, changed_paths)
+    try:
+        impact = trace_impact(base_model, head_model, col.changes, changed_paths)
+    except Exception:  # noqa: BLE001 - find the change that trips the tracer, trace the others
+        log.exception("impact tracing failed; retrying change by change")
+        good = []
+        for c in col.changes:
+            try:
+                trace_impact(base_model, head_model, [c], changed_paths)
+                good.append(c)
+            except Exception as exc:  # noqa: BLE001
+                step_notes.append(f"Impact of change {c.id} ({c.element}) could not be traced ({type(exc).__name__}); it is listed but not traced.")
+        impact = trace_impact(base_model, head_model, good, changed_paths)
     n_aff = sum(1 for v in impact.services.values() if v.state in ("direct", "indirect", "potential"))
     progress("impact", "done", f"{n_aff} potentially affected service(s)")
 
@@ -118,8 +143,8 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
     progress("risk", "done", f"{risk['score']}/100 {risk['level']}")
 
     progress("report", "running", None)
-    tests = recommend_tests(col.changes, impact, services)
-    actions = corrective_actions(col.changes, impact, services)
+    tests = guard("Test recommendations", lambda: recommend_tests(col.changes, impact, services), [])
+    actions = guard("Suggested code changes", lambda: corrective_actions(col.changes, impact, services), [])
 
     # Graph payload for the UI (all from analysis, nothing hard-coded).
     g = impact.graph
@@ -147,11 +172,11 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
     for f in changed:
         d = f.to_dict()
         d["service"] = head_scan.service_of(f.path) or base_scan.service_of(f.old_path or f.path)
-        d.update(file_patch(Path(base_dir), Path(head_dir), f.path, f.old_path, f.status))
+        d.update(guard(f"Diff of {f.path}", lambda: file_patch(Path(base_dir), Path(head_dir), f.path, f.old_path, f.status), {}) or {})
         if d.get("patch") and not (f.additions or f.deletions):
             d["additions"] = sum(1 for ln in d["patch"].splitlines() if ln.startswith("+") and not ln.startswith("+++"))
             d["deletions"] = sum(1 for ln in d["patch"].splitlines() if ln.startswith("-") and not ln.startswith("---"))
-        functions += signature_changes(Path(base_dir), Path(head_dir), f.path, f.old_path, f.status, d["service"])
+        functions += guard(f"Function signatures in {f.path}", lambda: signature_changes(Path(base_dir), Path(head_dir), f.path, f.old_path, f.status, d["service"]), []) or []
         changed_files.append(d)
 
     impact_table = _impact_table(impact, services, g, nodes)
@@ -196,18 +221,45 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
         "warnings": base_scan.warnings + head_scan.warnings + [
             f"{k}: {e}" for k, f in head_model.code.items() for e in f.parse_errors],
         "limitations": [
-            "Static analysis of Python, OpenAPI (YAML/JSON), event schema files, SQL schema/migration files, gRPC .proto contracts, dependenx.yaml manifests, docker-compose and Kubernetes manifests only.",
-            "Go, Node.js, C# and Java code is searched as text for gRPC client, server and field-accessor names; it is not type-checked, so a common field name can over-match.",
+            "Python is parsed with its syntax tree. Every other language (Go, Java, Kotlin, C#, JavaScript, TypeScript, Ruby, PHP, Rust, Elixir, C, C++, Scala, Swift and more) is read as text: service addresses, URLs, gRPC clients and field names are matched with patterns, not type-checked, so a common field name can over-match.",
+            "Contracts read in any repository: OpenAPI, event schemas, gRPC .proto files, SQL migrations, docker-compose, Kubernetes manifests and dependenx.yaml. Without a contract, renamed fields and removed routes are inferred from the changed lines (medium confidence).",
             "SQL is read as text: queries built dynamically at runtime, ORMs and stored procedures are not followed.",
             "Dynamic URLs, reflection, values passed on to further services (in non-Python code) and runtime-only relationships are not detected.",
             "'No dependency found' means none was detected in supported sources, not that none exists.",
         ],
         "duration_ms": int((time.time() - t0) * 1000),
     }
-    report["ai"] = explain_report(report)
+    report["coverage"] = guard("Language coverage", lambda: language_coverage(head_scan), {"languages": [], "not_read": [], "how": {}})
+    report["warnings"] += step_notes
+    report["ai"] = guard("Plain-language explanation", lambda: explain_report(report),
+                         {"source": "rule-based", "model": None, "summary": report["summary"].get("headline", "") if isinstance(report.get("summary"), dict) else "",
+                          "impact_explanation": [], "evidence": [], "potential_failures": [], "recommended_tests": {}, "remediation": [],
+                          "disclaimer": "The plain-language explanation could not be generated; the tabs above hold the full evidence."})
     graph = {"nodes": nodes, "edges": edges, "impact_paths": impact.paths, "changed": impact.changed_services}
     progress("report", "done", f"{len(tests)} test recommendation(s)")
     return {"report": report, "graph": graph, "risk": risk, "services": services, "head_model": head_model}
+
+
+def language_coverage(scan) -> dict[str, Any]:
+    """Which languages were found and how each was read, so a report says what it could not see."""
+    from .scanner import LANG_NAMES, SOURCE_EXT
+
+    files: dict[str, int] = {}
+    svcs: dict[str, set[str]] = {}
+    for key, svc in scan.services.items():
+        for f in svc.source_files:
+            lang = SOURCE_EXT.get("." + f.rsplit(".", 1)[-1].lower(), "other")
+            files[lang] = files.get(lang, 0) + 1
+            svcs.setdefault(lang, set()).add(svc.name)
+        if svc.python_files:
+            files["python"] = files.get("python", 0) + len(svc.python_files)
+            svcs.setdefault("python", set()).add(svc.name)
+    langs = [{"language": LANG_NAMES.get(k, k), "files": n, "services": sorted(svcs.get(k, set())),
+              "how": "syntax tree (calls, field reads, events, SQL) plus text patterns" if k == "python" else "text patterns (addresses, URLs, gRPC, field names, routes)"}
+             for k, n in sorted(files.items(), key=lambda kv: -kv[1])]
+    skip = {".md", ".txt", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".lock", "(none)", ".sh", ".css", ".scss", ".html", ".map", ".woff", ".woff2", ".ttf", ".eot"}
+    not_read = [{"extension": e, "files": n} for e, n in sorted(scan.other_files.items(), key=lambda kv: -kv[1]) if e not in skip][:12]
+    return {"languages": langs, "not_read": not_read, "services_without_code": sorted(s.name for s in scan.services.values() if not (s.source_files or s.python_files))}
 
 
 def _impact_table(impact, services, g, nodes) -> list[dict[str, Any]]:

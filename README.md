@@ -104,8 +104,8 @@ The engine's own tests also keep a small made-up four-service Python project (`b
 | Area | What works |
 |---|---|
 | Inputs | Branch comparison (git), pasted unified diff, GitHub PR or branches (public without token, private with a server-side token), ZIP upload (with or without `.git`), built-in sample scenarios |
-| Change detection | gRPC `.proto` contracts (renamed, removed, retyped or renumbered fields, removed or changed rpcs, removed messages, added fields), files with added and removed lines, Python function signatures, SQL tables and columns (CREATE/ALTER in migrations), OpenAPI 3 (YAML/JSON): removed/added endpoints, renamed/removed/added/retyped response fields, fields made optional, request changes; event schemas; shared Python models; handler return keys; published event keys; docker-compose config |
-| Dependencies | gRPC clients and servers found in Go, Node.js, C#, Java and Python code, Kubernetes `*_ADDR` service addresses, HTTP calls found in Python code and matched to OpenAPI operations, SQL queries in Python strings and `.sql` files matched to the table's owner (`database` edges), `@subscribe`/`publish_event` events, `dependenx.yaml` manifests, docker-compose env wiring, shared model imports. Each has a type, confidence and evidence |
+| Change detection | Any language without a contract: renamed or removed struct, DTO and JSON fields and removed HTTP routes, from the changed lines (medium confidence); gRPC `.proto` contracts (renamed, removed, retyped or renumbered fields, removed or changed rpcs, removed messages, added fields), files with added and removed lines, Python function signatures, SQL tables and columns (CREATE/ALTER in migrations), OpenAPI 3 (YAML/JSON): removed/added endpoints, renamed/removed/added/retyped response fields, fields made optional, request changes; event schemas; shared Python models; handler return keys; published event keys; docker-compose config |
+| Dependencies | Any language: URLs whose host is another service, service address variables (`CART_HOST`, `CATALOGUE_URL`), Spring Feign clients, docker-compose `depends_on`; gRPC clients and servers; Kubernetes `*_ADDR` service addresses; HTTP calls found in Python code and matched to OpenAPI operations, SQL queries in Python strings and `.sql` files matched to the table's owner (`database` edges), `@subscribe`/`publish_event` events, `dependenx.yaml` manifests, docker-compose env wiring, shared model imports. Each has a type, confidence and evidence |
 | Impact | Changed / direct / indirect / potential / unaffected, plus a finding per service (confirmed / possible / compatible / none) and a per-service risk, with reasons, field-level propagation across hops, cycle protection |
 | Risk | 0 to 100: breaking API change (30), affected dependents (20), schema incompatibility (20), critical service dependency (15), missing tests (15). LOW 0 to 29, MEDIUM 30 to 59, HIGH 60 to 100. Weights configurable. Not a probability |
 | Output | Overview, change workspace, dependency graph, impact table, AI explanation and recommendations, risk, evidence; PDF and JSON export; history with side-by-side compare |
@@ -133,7 +133,7 @@ The sign-in page links to `/privacy` and `/terms`, which Google asks for before 
 ## Tests
 
 ```bash
-cd backend && pytest                    # 57 tests
+cd backend && pytest                    # 62 tests
 cd frontend && npm test                 # unit tests; the UI end-to-end tests run when the API is up:
 VITE_API_URL=http://127.0.0.1:8000 npm test
 ```
@@ -174,7 +174,7 @@ owner: team-checkout
 depends_on: [user-service, inventory-service]
 ```
 
-Python services are read with the AST. Go, Node.js, C# and Java are read as text for gRPC clients, servers and field accessors; services can also be found as `src/<name>/` folders with a Dockerfile. See `docs/KNOWN_LIMITATIONS.md`.
+Python services are read with the AST. Every other language (Go, Java, Kotlin, C#, JavaScript, TypeScript, Ruby, PHP, Rust, Elixir, C, C++, Scala, Swift and more) is read as text: service URLs and address variables, gRPC clients and servers, routes and field names. Services are found from manifests, OpenAPI files, docker-compose build folders and any folder with its own Dockerfile or package file (`pom.xml`, `package.json`, `go.mod`, `Cargo.toml`, `*.csproj`, `Gemfile`, `composer.json`, `mix.exs` ...). A repository that is one application becomes one service. Every report lists the languages it read and the files it could not read. See `docs/KNOWN_LIMITATIONS.md`.
 
 ## Project layout
 

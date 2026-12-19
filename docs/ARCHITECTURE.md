@@ -51,6 +51,14 @@
 - Diff per touched proto file: renamed field (same number, new name), removed field, changed type or number, removed or changed rpc, removed message, added field or rpc. Copies of one change in several proto files are reported once.
 - Trace: a consumer is *direct, confirmed* when its code uses the generated accessor of the changed field (`GetPriceUsd()`, `.price_usd`, `priceUsd`, `getPriceUsd()`) or calls the removed rpc. A service that talks to the provider but never touches the element gets a *checked* note.
 
+## Any language (`engine/polyglot.py`)
+
+- **Services**: besides manifests and OpenAPI files, a folder with its own build file (Dockerfile, pom.xml, package.json, go.mod, Cargo.toml, *.csproj, Gemfile, composer.json, mix.exs ...) that holds code is a service; the topmost wins and folders such as docs/, k8s/ and scripts/ are skipped. docker-compose build folders count too, and image names map onto folders. A single-app repository is one service.
+- **Dependencies** (text, every language and config file): a URL whose host is another service (`http://catalogue:8080/product/`, `lb://customers-service`), an address variable (`CART_HOST`, `QUOTE_ADDR`) in code or config, a `@FeignClient`, and compose `depends_on`. Pairs already found by the Python, SQL or gRPC readers keep that evidence.
+- **Changes without a contract**: from the changed lines, a renamed or removed field definition (Go struct tag, Java/C# property, Kotlin/Swift val, Rust struct field, JSON/JS/PHP/Ruby key, serialization annotations) and a removed HTTP route. Confidence medium.
+- **Trace**: services that depend on the provider and name the old field or route in their code are direct with file and line; the others are possible.
+- **Always finishes**: every reader and comparison runs inside a guard. A failure becomes a warning in the report and the other steps continue. Each report has `coverage`: the languages read, how, and file types not read.
+
 ## Blueprint API
 
 `api/blueprint.py` adds the names from the project blueprint on top of the same runner: `POST /api/repositories/upload` (a ZIP makes a project; a `.diff` starts an analysis on an existing project), `POST /api/analysis/start`, `GET /api/analysis/{id}`, `/api/dependencies/{id}`, `/api/impact/{id}`, `/api/reports/{id}`, `/api/history` and `/api/history/compare?a=&b=`.

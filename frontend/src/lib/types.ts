@@ -269,6 +269,13 @@ export interface Report {
   warnings: string[];
   limitations: string[];
   duration_ms: number;
+  coverage?: Coverage;
+}
+
+export interface Coverage {
+  languages: { language: string; files: number; services: string[]; how: string }[];
+  not_read: { extension: string; files: number }[];
+  services_without_code?: string[];
 }
 
 export interface Dashboard {

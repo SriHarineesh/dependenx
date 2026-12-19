@@ -23,6 +23,7 @@ import networkx as nx
 from .contracts import BREAKING_KINDS, POTENTIALLY_BREAKING, ContractChange
 from .database import DB_KINDS, trace_db_change
 from .grpc import GRPC_KINDS, trace_grpc_change
+from .polyglot import CODE_KINDS, trace_code_change
 from .dependencies import SystemModel
 from .facts import Channel, Evidence, channel_label
 from .graph import build_graph, cycles, dependency_paths, downstream
@@ -114,6 +115,9 @@ def trace_impact(base: SystemModel, head: SystemModel, changes: list[ContractCha
         provider = c.service
         if c.kind in DB_KINDS:
             trace_db_change(c, head.db, impacts, bucket, name, record_path)
+            continue
+        if c.kind in CODE_KINDS:
+            trace_code_change(c, head, base, impacts, bucket, name, record_path)
             continue
         if c.kind in GRPC_KINDS:
             model = head if c.kind not in ("removed_rpc", "removed_proto_message", "removed_grpc_service") else base

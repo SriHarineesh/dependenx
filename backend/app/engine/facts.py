@@ -37,6 +37,8 @@ def channel_label(ch: Channel) -> str:
         return f"{ch[2]} {DISPLAY_PATHS.get(tuple(ch), ch[3])}"
     if ch and ch[0] == "event":
         return f"event {ch[1]}"
+    if ch and ch[0] == "code":
+        return f"'{ch[2]}' in {ch[1]}"
     if ch and ch[0] == "grpc":
         return f"gRPC {ch[1]}" + (f".{ch[2]}" if len(ch) > 2 and ch[2] else "")
     return str(ch)
@@ -74,12 +76,13 @@ class ServiceInfo:
     db_owns: list[str] = field(default_factory=list)
     db_reads: list[dict[str, Any]] = field(default_factory=list)  # [{"table": t, "columns": [...]}]
     language: str = "python"
+    aliases: list[str] = field(default_factory=list)  # other names: compose service, folder without the shared prefix
 
     def tokens(self) -> set[str]:
         """Names other code may use to refer to this service (env vars, hosts)."""
         import re
 
-        base = {self.key, self.name, self.path.rstrip("/").split("/")[-1]}
+        base = {self.key, self.name, self.path.rstrip("/").split("/")[-1], *self.aliases}
         out: set[str] = set()
         for b in base:
             t = re.sub(r"[^a-z0-9]+", "_", b.lower()).strip("_")

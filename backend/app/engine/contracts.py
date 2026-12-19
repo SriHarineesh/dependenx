@@ -35,6 +35,8 @@ BREAKING_KINDS = {
     # gRPC / protobuf (detected in grpc.py)
     "renamed_proto_field", "removed_proto_field", "changed_proto_field_type", "changed_proto_field_number",
     "removed_rpc", "changed_rpc_signature", "removed_proto_message", "removed_grpc_service",
+    # any language, inferred from changed lines (polyglot.py)
+    "renamed_code_field", "removed_code_field", "removed_route",
 }
 POTENTIALLY_BREAKING = {"response_field_now_optional", "config_changed", "config_removed"}
 

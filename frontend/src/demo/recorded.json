@@ -45,15 +45,15 @@
   ]
  },
  "scenario_runs": {
-  "feature/rename-product-price": "AN-D6DAA4EE93",
-  "feature/add-product-discount": "AN-75B632D552",
-  "feature/remove-empty-cart": "AN-8A39C2F15D",
-  "feature/rename-product-price-with-consumer-fix": "AN-0AECDEBDE7"
+  "feature/rename-product-price": "AN-80FE0BDDB5",
+  "feature/add-product-discount": "AN-AF9652FBD6",
+  "feature/remove-empty-cart": "AN-27DCC90F1F",
+  "feature/rename-product-price-with-consumer-fix": "AN-B11820AC72"
  },
  "analyses": {
-  "AN-D6DAA4EE93": {
+  "AN-80FE0BDDB5": {
    "analysis": {
-    "id": "AN-D6DAA4EE93",
+    "id": "AN-80FE0BDDB5",
     "project_id": 1,
     "project_name": "Online Boutique (Google, open source)",
     "status": "completed",
@@ -69,56 +69,56 @@
       "label": "Repository inspection",
       "status": "done",
       "detail": "Snapshots of main and feature/rename-product-price extracted with git archive",
-      "started_at": "2026-12-19T07:18:13.485727+00:00",
-      "finished_at": "2026-12-19T07:18:13.519915+00:00"
+      "started_at": "2026-12-19T14:41:27.907705+00:00",
+      "finished_at": "2026-12-19T14:41:27.944701+00:00"
      },
      {
       "key": "changes",
       "label": "Change detection",
       "status": "done",
       "detail": "1 changed file(s), 1 contract change(s), 1 breaking",
-      "started_at": "2026-12-19T07:18:13.521008+00:00",
-      "finished_at": "2026-12-19T07:18:13.764419+00:00"
+      "started_at": "2026-12-19T14:41:27.945676+00:00",
+      "finished_at": "2026-12-19T14:41:28.202105+00:00"
      },
      {
       "key": "services",
       "label": "Service discovery",
       "status": "done",
       "detail": "12 service(s) discovered",
-      "started_at": "2026-12-19T07:18:13.604343+00:00",
-      "finished_at": "2026-12-19T07:18:13.616599+00:00"
+      "started_at": "2026-12-19T14:41:28.024538+00:00",
+      "finished_at": "2026-12-19T14:41:28.035637+00:00"
      },
      {
       "key": "dependencies",
       "label": "Dependency extraction",
       "status": "done",
       "detail": "30 dependency record(s)",
-      "started_at": "2026-12-19T07:18:13.617541+00:00",
-      "finished_at": "2026-12-19T07:18:13.759224+00:00"
+      "started_at": "2026-12-19T14:41:28.036329+00:00",
+      "finished_at": "2026-12-19T14:41:28.197232+00:00"
      },
      {
       "key": "impact",
       "label": "Impact tracing",
       "status": "done",
       "detail": "2 potentially affected service(s)",
-      "started_at": "2026-12-19T07:18:13.765260+00:00",
-      "finished_at": "2026-12-19T07:18:13.771858+00:00"
+      "started_at": "2026-12-19T14:41:28.202834+00:00",
+      "finished_at": "2026-12-19T14:41:28.209350+00:00"
      },
      {
       "key": "risk",
       "label": "Risk calculation",
       "status": "done",
       "detail": "80/100 HIGH",
-      "started_at": "2026-12-19T07:18:13.772611+00:00",
-      "finished_at": "2026-12-19T07:18:13.773978+00:00"
+      "started_at": "2026-12-19T14:41:28.210037+00:00",
+      "finished_at": "2026-12-19T14:41:28.211309+00:00"
      },
      {
       "key": "report",
       "label": "Report generation",
       "status": "done",
       "detail": "8 test recommendation(s)",
-      "started_at": "2026-12-19T07:18:13.774626+00:00",
-      "finished_at": "2026-12-19T07:18:13.776097+00:00"
+      "started_at": "2026-12-19T14:41:28.211907+00:00",
+      "finished_at": "2026-12-19T14:41:28.213474+00:00"
      }
     ],
     "risk_score": 80,
@@ -155,22 +155,22 @@
      "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. Checkout Service, Frontend read it."
     },
     "error": null,
-    "created_at": "2026-12-19T07:18:13.479680",
-    "started_at": "2026-12-19T07:18:13.484457",
-    "finished_at": "2026-12-19T07:18:13.777252"
+    "created_at": "2026-12-19T14:41:27.901397",
+    "started_at": "2026-12-19T14:41:27.906121",
+    "finished_at": "2026-12-19T14:41:28.214501"
    },
    "report": {
     "meta": {
      "project": "Online Boutique (Google, open source)",
      "project_id": 1,
-     "analysis_id": "AN-D6DAA4EE93",
+     "analysis_id": "AN-80FE0BDDB5",
      "mode": "branches",
      "source_service": null,
      "title": "Scenario 1: rename Product.price_usd to price in demo.proto",
      "base_ref": "main",
      "head_ref": "feature/rename-product-price",
      "pr_number": null,
-     "created_at": "2026-12-19T07:18:13.479680",
+     "created_at": "2026-12-19T14:41:27.901397",
      "github_repo": null
     },
     "summary": {
@@ -1719,6 +1719,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "java",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 0
@@ -1739,6 +1740,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "csharp",
+      "aliases": [],
       "source_file_count": 8,
       "python_file_count": 0,
       "test_file_count": 1
@@ -1759,6 +1761,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 1
@@ -1779,6 +1782,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "javascript",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 0
@@ -1799,6 +1803,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 3,
       "test_file_count": 0
@@ -1819,6 +1824,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 8,
       "python_file_count": 0,
       "test_file_count": 2
@@ -1839,6 +1845,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 1,
       "test_file_count": 0
@@ -1859,6 +1866,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "javascript",
+      "aliases": [],
       "source_file_count": 4,
       "python_file_count": 0,
       "test_file_count": 0
@@ -1879,6 +1887,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 3,
       "python_file_count": 0,
       "test_file_count": 1
@@ -1899,6 +1908,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 3,
       "test_file_count": 0
@@ -1919,6 +1929,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 3,
       "python_file_count": 0,
       "test_file_count": 1
@@ -1939,6 +1950,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 1,
       "test_file_count": 0
@@ -1946,13 +1958,75 @@
     ],
     "warnings": [],
     "limitations": [
-     "Static analysis of Python, OpenAPI (YAML/JSON), event schema files, SQL schema/migration files, gRPC .proto contracts, dependenx.yaml manifests, docker-compose and Kubernetes manifests only.",
-     "Go, Node.js, C# and Java code is searched as text for gRPC client, server and field-accessor names; it is not type-checked, so a common field name can over-match.",
+     "Python is parsed with its syntax tree. Every other language (Go, Java, Kotlin, C#, JavaScript, TypeScript, Ruby, PHP, Rust, Elixir, C, C++, Scala, Swift and more) is read as text: service addresses, URLs, gRPC clients and field names are matched with patterns, not type-checked, so a common field name can over-match.",
+     "Contracts read in any repository: OpenAPI, event schemas, gRPC .proto files, SQL migrations, docker-compose, Kubernetes manifests and dependenx.yaml. Without a contract, renamed fields and removed routes are inferred from the changed lines (medium confidence).",
      "SQL is read as text: queries built dynamically at runtime, ORMs and stored procedures are not followed.",
      "Dynamic URLs, reflection, values passed on to further services (in non-Python code) and runtime-only relationships are not detected.",
      "'No dependency found' means none was detected in supported sources, not that none exists."
     ],
-    "duration_ms": 172,
+    "duration_ms": 189,
+    "coverage": {
+     "languages": [
+      {
+       "language": "Go",
+       "files": 16,
+       "services": [
+        "Checkout Service",
+        "Frontend",
+        "Product Catalog Service",
+        "Shipping Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "C#",
+       "files": 8,
+       "services": [
+        "Cart Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "Python",
+       "files": 8,
+       "services": [
+        "Email Service",
+        "Load Generator",
+        "Recommendation Service",
+        "Shopping Assistant Service"
+       ],
+       "how": "syntax tree (calls, field reads, events, SQL) plus text patterns"
+      },
+      {
+       "language": "JavaScript",
+       "files": 6,
+       "services": [
+        "Currency Service",
+        "Payment Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "Java",
+       "files": 2,
+       "services": [
+        "Ad Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      }
+     ],
+     "not_read": [
+      {
+       "extension": ".mod",
+       "files": 4
+      },
+      {
+       "extension": ".csproj",
+       "files": 2
+      }
+     ],
+     "services_without_code": []
+    },
     "ai": {
      "source": "rule-based",
      "model": null,
@@ -3101,9 +3175,9 @@
     ]
    }
   },
-  "AN-75B632D552": {
+  "AN-AF9652FBD6": {
    "analysis": {
-    "id": "AN-75B632D552",
+    "id": "AN-AF9652FBD6",
     "project_id": 1,
     "project_name": "Online Boutique (Google, open source)",
     "status": "completed",
@@ -3119,56 +3193,56 @@
       "label": "Repository inspection",
       "status": "done",
       "detail": "Snapshots of main and feature/add-product-discount extracted with git archive",
-      "started_at": "2026-12-19T07:18:15.002867+00:00",
-      "finished_at": "2026-12-19T07:18:15.036232+00:00"
+      "started_at": "2026-12-19T14:41:29.441747+00:00",
+      "finished_at": "2026-12-19T14:41:29.476802+00:00"
      },
      {
       "key": "changes",
       "label": "Change detection",
       "status": "done",
       "detail": "1 changed file(s), 1 contract change(s), 0 breaking",
-      "started_at": "2026-12-19T07:18:15.037464+00:00",
-      "finished_at": "2026-12-19T07:18:15.292251+00:00"
+      "started_at": "2026-12-19T14:41:29.477846+00:00",
+      "finished_at": "2026-12-19T14:41:29.731677+00:00"
      },
      {
       "key": "services",
       "label": "Service discovery",
       "status": "done",
       "detail": "12 service(s) discovered",
-      "started_at": "2026-12-19T07:18:15.123427+00:00",
-      "finished_at": "2026-12-19T07:18:15.135297+00:00"
+      "started_at": "2026-12-19T14:41:29.553305+00:00",
+      "finished_at": "2026-12-19T14:41:29.564300+00:00"
      },
      {
       "key": "dependencies",
       "label": "Dependency extraction",
       "status": "done",
       "detail": "30 dependency record(s)",
-      "started_at": "2026-12-19T07:18:15.136387+00:00",
-      "finished_at": "2026-12-19T07:18:15.286553+00:00"
+      "started_at": "2026-12-19T14:41:29.565181+00:00",
+      "finished_at": "2026-12-19T14:41:29.726371+00:00"
      },
      {
       "key": "impact",
       "label": "Impact tracing",
       "status": "done",
       "detail": "0 potentially affected service(s)",
-      "started_at": "2026-12-19T07:18:15.293195+00:00",
-      "finished_at": "2026-12-19T07:18:15.294310+00:00"
+      "started_at": "2026-12-19T14:41:29.732486+00:00",
+      "finished_at": "2026-12-19T14:41:29.733465+00:00"
      },
      {
       "key": "risk",
       "label": "Risk calculation",
       "status": "done",
       "detail": "2/100 LOW",
-      "started_at": "2026-12-19T07:18:15.294956+00:00",
-      "finished_at": "2026-12-19T07:18:15.295589+00:00"
+      "started_at": "2026-12-19T14:41:29.734088+00:00",
+      "finished_at": "2026-12-19T14:41:29.734711+00:00"
      },
      {
       "key": "report",
       "label": "Report generation",
       "status": "done",
       "detail": "1 test recommendation(s)",
-      "started_at": "2026-12-19T07:18:15.296123+00:00",
-      "finished_at": "2026-12-19T07:18:15.297189+00:00"
+      "started_at": "2026-12-19T14:41:29.735282+00:00",
+      "finished_at": "2026-12-19T14:41:29.736366+00:00"
      }
     ],
     "risk_score": 2,
@@ -3204,22 +3278,22 @@
      "headline": "1 non-breaking change(s); no consumer is expected to break."
     },
     "error": null,
-    "created_at": "2026-12-19T07:18:14.997080",
-    "started_at": "2026-12-19T07:18:15.001617",
-    "finished_at": "2026-12-19T07:18:15.298058"
+    "created_at": "2026-12-19T14:41:29.436950",
+    "started_at": "2026-12-19T14:41:29.440452",
+    "finished_at": "2026-12-19T14:41:29.737162"
    },
    "report": {
     "meta": {
      "project": "Online Boutique (Google, open source)",
      "project_id": 1,
-     "analysis_id": "AN-75B632D552",
+     "analysis_id": "AN-AF9652FBD6",
      "mode": "branches",
      "source_service": null,
      "title": "Scenario 2: add optional Product.discount_percent (field 7)",
      "base_ref": "main",
      "head_ref": "feature/add-product-discount",
      "pr_number": null,
-     "created_at": "2026-12-19T07:18:14.997080",
+     "created_at": "2026-12-19T14:41:29.436950",
      "github_repo": null
     },
     "summary": {
@@ -4430,6 +4504,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "java",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 0
@@ -4450,6 +4525,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "csharp",
+      "aliases": [],
       "source_file_count": 8,
       "python_file_count": 0,
       "test_file_count": 1
@@ -4470,6 +4546,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 1
@@ -4490,6 +4567,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "javascript",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 0
@@ -4510,6 +4588,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 3,
       "test_file_count": 0
@@ -4530,6 +4609,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 8,
       "python_file_count": 0,
       "test_file_count": 2
@@ -4550,6 +4630,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 1,
       "test_file_count": 0
@@ -4570,6 +4651,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "javascript",
+      "aliases": [],
       "source_file_count": 4,
       "python_file_count": 0,
       "test_file_count": 0
@@ -4590,6 +4672,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 3,
       "python_file_count": 0,
       "test_file_count": 1
@@ -4610,6 +4693,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 3,
       "test_file_count": 0
@@ -4630,6 +4714,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 3,
       "python_file_count": 0,
       "test_file_count": 1
@@ -4650,6 +4735,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 1,
       "test_file_count": 0
@@ -4657,13 +4743,75 @@
     ],
     "warnings": [],
     "limitations": [
-     "Static analysis of Python, OpenAPI (YAML/JSON), event schema files, SQL schema/migration files, gRPC .proto contracts, dependenx.yaml manifests, docker-compose and Kubernetes manifests only.",
-     "Go, Node.js, C# and Java code is searched as text for gRPC client, server and field-accessor names; it is not type-checked, so a common field name can over-match.",
+     "Python is parsed with its syntax tree. Every other language (Go, Java, Kotlin, C#, JavaScript, TypeScript, Ruby, PHP, Rust, Elixir, C, C++, Scala, Swift and more) is read as text: service addresses, URLs, gRPC clients and field names are matched with patterns, not type-checked, so a common field name can over-match.",
+     "Contracts read in any repository: OpenAPI, event schemas, gRPC .proto files, SQL migrations, docker-compose, Kubernetes manifests and dependenx.yaml. Without a contract, renamed fields and removed routes are inferred from the changed lines (medium confidence).",
      "SQL is read as text: queries built dynamically at runtime, ORMs and stored procedures are not followed.",
      "Dynamic URLs, reflection, values passed on to further services (in non-Python code) and runtime-only relationships are not detected.",
      "'No dependency found' means none was detected in supported sources, not that none exists."
     ],
-    "duration_ms": 175,
+    "duration_ms": 184,
+    "coverage": {
+     "languages": [
+      {
+       "language": "Go",
+       "files": 16,
+       "services": [
+        "Checkout Service",
+        "Frontend",
+        "Product Catalog Service",
+        "Shipping Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "C#",
+       "files": 8,
+       "services": [
+        "Cart Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "Python",
+       "files": 8,
+       "services": [
+        "Email Service",
+        "Load Generator",
+        "Recommendation Service",
+        "Shopping Assistant Service"
+       ],
+       "how": "syntax tree (calls, field reads, events, SQL) plus text patterns"
+      },
+      {
+       "language": "JavaScript",
+       "files": 6,
+       "services": [
+        "Currency Service",
+        "Payment Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "Java",
+       "files": 2,
+       "services": [
+        "Ad Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      }
+     ],
+     "not_read": [
+      {
+       "extension": ".mod",
+       "files": 4
+      },
+      {
+       "extension": ".csproj",
+       "files": 2
+      }
+     ],
+     "services_without_code": []
+    },
     "ai": {
      "source": "rule-based",
      "model": null,
@@ -5699,9 +5847,9 @@
     ]
    }
   },
-  "AN-8A39C2F15D": {
+  "AN-27DCC90F1F": {
    "analysis": {
-    "id": "AN-8A39C2F15D",
+    "id": "AN-27DCC90F1F",
     "project_id": 1,
     "project_name": "Online Boutique (Google, open source)",
     "status": "completed",
@@ -5717,56 +5865,56 @@
       "label": "Repository inspection",
       "status": "done",
       "detail": "Snapshots of main and feature/remove-empty-cart extracted with git archive",
-      "started_at": "2026-12-19T07:18:16.513767+00:00",
-      "finished_at": "2026-12-19T07:18:16.547960+00:00"
+      "started_at": "2026-12-19T14:41:30.961324+00:00",
+      "finished_at": "2026-12-19T14:41:30.995179+00:00"
      },
      {
       "key": "changes",
       "label": "Change detection",
       "status": "done",
       "detail": "2 changed file(s), 1 contract change(s), 1 breaking",
-      "started_at": "2026-12-19T07:18:16.549262+00:00",
-      "finished_at": "2026-12-19T07:18:16.786541+00:00"
+      "started_at": "2026-12-19T14:41:30.998367+00:00",
+      "finished_at": "2026-12-19T14:41:31.255860+00:00"
      },
      {
       "key": "services",
       "label": "Service discovery",
       "status": "done",
       "detail": "12 service(s) discovered",
-      "started_at": "2026-12-19T07:18:16.625313+00:00",
-      "finished_at": "2026-12-19T07:18:16.637187+00:00"
+      "started_at": "2026-12-19T14:41:31.080042+00:00",
+      "finished_at": "2026-12-19T14:41:31.091800+00:00"
      },
      {
       "key": "dependencies",
       "label": "Dependency extraction",
       "status": "done",
       "detail": "30 dependency record(s)",
-      "started_at": "2026-12-19T07:18:16.638071+00:00",
-      "finished_at": "2026-12-19T07:18:16.780246+00:00"
+      "started_at": "2026-12-19T14:41:31.092668+00:00",
+      "finished_at": "2026-12-19T14:41:31.250417+00:00"
      },
      {
       "key": "impact",
       "label": "Impact tracing",
       "status": "done",
       "detail": "2 potentially affected service(s)",
-      "started_at": "2026-12-19T07:18:16.787374+00:00",
-      "finished_at": "2026-12-19T07:18:16.789785+00:00"
+      "started_at": "2026-12-19T14:41:31.256652+00:00",
+      "finished_at": "2026-12-19T14:41:31.258771+00:00"
      },
      {
       "key": "risk",
       "label": "Risk calculation",
       "status": "done",
       "detail": "80/100 HIGH",
-      "started_at": "2026-12-19T07:18:16.790474+00:00",
-      "finished_at": "2026-12-19T07:18:16.791747+00:00"
+      "started_at": "2026-12-19T14:41:31.259418+00:00",
+      "finished_at": "2026-12-19T14:41:31.260530+00:00"
      },
      {
       "key": "report",
       "label": "Report generation",
       "status": "done",
       "detail": "4 test recommendation(s)",
-      "started_at": "2026-12-19T07:18:16.792351+00:00",
-      "finished_at": "2026-12-19T07:18:16.793521+00:00"
+      "started_at": "2026-12-19T14:41:31.261076+00:00",
+      "finished_at": "2026-12-19T14:41:31.262114+00:00"
      }
     ],
     "risk_score": 80,
@@ -5803,22 +5951,22 @@
      "headline": "rpc CartService.EmptyCart was removed. Callers get UNIMPLEMENTED at runtime. Checkout Service, Frontend read it."
     },
     "error": null,
-    "created_at": "2026-12-19T07:18:16.509797",
-    "started_at": "2026-12-19T07:18:16.512811",
-    "finished_at": "2026-12-19T07:18:16.794326"
+    "created_at": "2026-12-19T14:41:30.956638",
+    "started_at": "2026-12-19T14:41:30.959764",
+    "finished_at": "2026-12-19T14:41:31.262876"
    },
    "report": {
     "meta": {
      "project": "Online Boutique (Google, open source)",
      "project_id": 1,
-     "analysis_id": "AN-8A39C2F15D",
+     "analysis_id": "AN-27DCC90F1F",
      "mode": "branches",
      "source_service": null,
      "title": "Scenario 3: remove the CartService.EmptyCart rpc",
      "base_ref": "main",
      "head_ref": "feature/remove-empty-cart",
      "pr_number": null,
-     "created_at": "2026-12-19T07:18:16.509797",
+     "created_at": "2026-12-19T14:41:30.956638",
      "github_repo": null
     },
     "summary": {
@@ -7258,6 +7406,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "java",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 0
@@ -7278,6 +7427,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "csharp",
+      "aliases": [],
       "source_file_count": 8,
       "python_file_count": 0,
       "test_file_count": 1
@@ -7298,6 +7448,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 1
@@ -7318,6 +7469,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "javascript",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 0
@@ -7338,6 +7490,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 3,
       "test_file_count": 0
@@ -7358,6 +7511,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 8,
       "python_file_count": 0,
       "test_file_count": 2
@@ -7378,6 +7532,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 1,
       "test_file_count": 0
@@ -7398,6 +7553,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "javascript",
+      "aliases": [],
       "source_file_count": 4,
       "python_file_count": 0,
       "test_file_count": 0
@@ -7418,6 +7574,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 3,
       "python_file_count": 0,
       "test_file_count": 1
@@ -7438,6 +7595,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 3,
       "test_file_count": 0
@@ -7458,6 +7616,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 3,
       "python_file_count": 0,
       "test_file_count": 1
@@ -7478,6 +7637,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 1,
       "test_file_count": 0
@@ -7485,13 +7645,75 @@
     ],
     "warnings": [],
     "limitations": [
-     "Static analysis of Python, OpenAPI (YAML/JSON), event schema files, SQL schema/migration files, gRPC .proto contracts, dependenx.yaml manifests, docker-compose and Kubernetes manifests only.",
-     "Go, Node.js, C# and Java code is searched as text for gRPC client, server and field-accessor names; it is not type-checked, so a common field name can over-match.",
+     "Python is parsed with its syntax tree. Every other language (Go, Java, Kotlin, C#, JavaScript, TypeScript, Ruby, PHP, Rust, Elixir, C, C++, Scala, Swift and more) is read as text: service addresses, URLs, gRPC clients and field names are matched with patterns, not type-checked, so a common field name can over-match.",
+     "Contracts read in any repository: OpenAPI, event schemas, gRPC .proto files, SQL migrations, docker-compose, Kubernetes manifests and dependenx.yaml. Without a contract, renamed fields and removed routes are inferred from the changed lines (medium confidence).",
      "SQL is read as text: queries built dynamically at runtime, ORMs and stored procedures are not followed.",
      "Dynamic URLs, reflection, values passed on to further services (in non-Python code) and runtime-only relationships are not detected.",
      "'No dependency found' means none was detected in supported sources, not that none exists."
     ],
-    "duration_ms": 169,
+    "duration_ms": 183,
+    "coverage": {
+     "languages": [
+      {
+       "language": "Go",
+       "files": 16,
+       "services": [
+        "Checkout Service",
+        "Frontend",
+        "Product Catalog Service",
+        "Shipping Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "C#",
+       "files": 8,
+       "services": [
+        "Cart Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "Python",
+       "files": 8,
+       "services": [
+        "Email Service",
+        "Load Generator",
+        "Recommendation Service",
+        "Shopping Assistant Service"
+       ],
+       "how": "syntax tree (calls, field reads, events, SQL) plus text patterns"
+      },
+      {
+       "language": "JavaScript",
+       "files": 6,
+       "services": [
+        "Currency Service",
+        "Payment Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "Java",
+       "files": 2,
+       "services": [
+        "Ad Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      }
+     ],
+     "not_read": [
+      {
+       "extension": ".mod",
+       "files": 4
+      },
+      {
+       "extension": ".csproj",
+       "files": 2
+      }
+     ],
+     "services_without_code": []
+    },
     "ai": {
      "source": "rule-based",
      "model": null,
@@ -8622,9 +8844,9 @@
     ]
    }
   },
-  "AN-0AECDEBDE7": {
+  "AN-B11820AC72": {
    "analysis": {
-    "id": "AN-0AECDEBDE7",
+    "id": "AN-B11820AC72",
     "project_id": 1,
     "project_name": "Online Boutique (Google, open source)",
     "status": "completed",
@@ -8640,56 +8862,56 @@
       "label": "Repository inspection",
       "status": "done",
       "detail": "Snapshots of main and feature/rename-product-price-with-consumer-fix extracted with git archive",
-      "started_at": "2026-12-19T07:18:18.013697+00:00",
-      "finished_at": "2026-12-19T07:18:18.046166+00:00"
+      "started_at": "2026-12-19T14:41:32.483454+00:00",
+      "finished_at": "2026-12-19T14:41:32.517310+00:00"
      },
      {
       "key": "changes",
       "label": "Change detection",
       "status": "done",
       "detail": "4 changed file(s), 1 contract change(s), 1 breaking",
-      "started_at": "2026-12-19T07:18:18.047011+00:00",
-      "finished_at": "2026-12-19T07:18:18.289215+00:00"
+      "started_at": "2026-12-19T14:41:32.519577+00:00",
+      "finished_at": "2026-12-19T14:41:32.797439+00:00"
      },
      {
       "key": "services",
       "label": "Service discovery",
       "status": "done",
       "detail": "12 service(s) discovered",
-      "started_at": "2026-12-19T07:18:18.127460+00:00",
-      "finished_at": "2026-12-19T07:18:18.138124+00:00"
+      "started_at": "2026-12-19T14:41:32.602675+00:00",
+      "finished_at": "2026-12-19T14:41:32.615384+00:00"
      },
      {
       "key": "dependencies",
       "label": "Dependency extraction",
       "status": "done",
       "detail": "30 dependency record(s)",
-      "started_at": "2026-12-19T07:18:18.138912+00:00",
-      "finished_at": "2026-12-19T07:18:18.284132+00:00"
+      "started_at": "2026-12-19T14:41:32.616295+00:00",
+      "finished_at": "2026-12-19T14:41:32.781992+00:00"
      },
      {
       "key": "impact",
       "label": "Impact tracing",
       "status": "done",
       "detail": "0 potentially affected service(s)",
-      "started_at": "2026-12-19T07:18:18.290009+00:00",
-      "finished_at": "2026-12-19T07:18:18.295734+00:00"
+      "started_at": "2026-12-19T14:41:32.798470+00:00",
+      "finished_at": "2026-12-19T14:41:32.804283+00:00"
      },
      {
       "key": "risk",
       "label": "Risk calculation",
       "status": "done",
       "detail": "10/100 LOW",
-      "started_at": "2026-12-19T07:18:18.296475+00:00",
-      "finished_at": "2026-12-19T07:18:18.297125+00:00"
+      "started_at": "2026-12-19T14:41:32.805012+00:00",
+      "finished_at": "2026-12-19T14:41:32.805732+00:00"
      },
      {
       "key": "report",
       "label": "Report generation",
       "status": "done",
       "detail": "4 test recommendation(s)",
-      "started_at": "2026-12-19T07:18:18.297718+00:00",
-      "finished_at": "2026-12-19T07:18:18.300253+00:00"
+      "started_at": "2026-12-19T14:41:32.806340+00:00",
+      "finished_at": "2026-12-19T14:41:32.809008+00:00"
      }
     ],
     "risk_score": 10,
@@ -8727,22 +8949,22 @@
      "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. No consumer of the changed element was found."
     },
     "error": null,
-    "created_at": "2026-12-19T07:18:18.008111",
-    "started_at": "2026-12-19T07:18:18.011066",
-    "finished_at": "2026-12-19T07:18:18.301142"
+    "created_at": "2026-12-19T14:41:32.479574",
+    "started_at": "2026-12-19T14:41:32.482586",
+    "finished_at": "2026-12-19T14:41:32.809981"
    },
    "report": {
     "meta": {
      "project": "Online Boutique (Google, open source)",
      "project_id": 1,
-     "analysis_id": "AN-0AECDEBDE7",
+     "analysis_id": "AN-B11820AC72",
      "mode": "branches",
      "source_service": null,
      "title": "Bonus: rename price_usd, Frontend and Checkout updated in the same change",
      "base_ref": "main",
      "head_ref": "feature/rename-product-price-with-consumer-fix",
      "pr_number": null,
-     "created_at": "2026-12-19T07:18:18.008111",
+     "created_at": "2026-12-19T14:41:32.479574",
      "github_repo": null
     },
     "summary": {
@@ -10058,6 +10280,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "java",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 0
@@ -10078,6 +10301,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "csharp",
+      "aliases": [],
       "source_file_count": 8,
       "python_file_count": 0,
       "test_file_count": 1
@@ -10098,6 +10322,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 1
@@ -10118,6 +10343,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "javascript",
+      "aliases": [],
       "source_file_count": 2,
       "python_file_count": 0,
       "test_file_count": 0
@@ -10138,6 +10364,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 3,
       "test_file_count": 0
@@ -10158,6 +10385,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 8,
       "python_file_count": 0,
       "test_file_count": 2
@@ -10178,6 +10406,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 1,
       "test_file_count": 0
@@ -10198,6 +10427,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "javascript",
+      "aliases": [],
       "source_file_count": 4,
       "python_file_count": 0,
       "test_file_count": 0
@@ -10218,6 +10448,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 3,
       "python_file_count": 0,
       "test_file_count": 1
@@ -10238,6 +10469,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 3,
       "test_file_count": 0
@@ -10258,6 +10490,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "go",
+      "aliases": [],
       "source_file_count": 3,
       "python_file_count": 0,
       "test_file_count": 1
@@ -10278,6 +10511,7 @@
       "db_owns": [],
       "db_reads": [],
       "language": "python",
+      "aliases": [],
       "source_file_count": 0,
       "python_file_count": 1,
       "test_file_count": 0
@@ -10285,13 +10519,75 @@
     ],
     "warnings": [],
     "limitations": [
-     "Static analysis of Python, OpenAPI (YAML/JSON), event schema files, SQL schema/migration files, gRPC .proto contracts, dependenx.yaml manifests, docker-compose and Kubernetes manifests only.",
-     "Go, Node.js, C# and Java code is searched as text for gRPC client, server and field-accessor names; it is not type-checked, so a common field name can over-match.",
+     "Python is parsed with its syntax tree. Every other language (Go, Java, Kotlin, C#, JavaScript, TypeScript, Ruby, PHP, Rust, Elixir, C, C++, Scala, Swift and more) is read as text: service addresses, URLs, gRPC clients and field names are matched with patterns, not type-checked, so a common field name can over-match.",
+     "Contracts read in any repository: OpenAPI, event schemas, gRPC .proto files, SQL migrations, docker-compose, Kubernetes manifests and dependenx.yaml. Without a contract, renamed fields and removed routes are inferred from the changed lines (medium confidence).",
      "SQL is read as text: queries built dynamically at runtime, ORMs and stored procedures are not followed.",
      "Dynamic URLs, reflection, values passed on to further services (in non-Python code) and runtime-only relationships are not detected.",
      "'No dependency found' means none was detected in supported sources, not that none exists."
     ],
-    "duration_ms": 173,
+    "duration_ms": 207,
+    "coverage": {
+     "languages": [
+      {
+       "language": "Go",
+       "files": 16,
+       "services": [
+        "Checkout Service",
+        "Frontend",
+        "Product Catalog Service",
+        "Shipping Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "C#",
+       "files": 8,
+       "services": [
+        "Cart Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "Python",
+       "files": 8,
+       "services": [
+        "Email Service",
+        "Load Generator",
+        "Recommendation Service",
+        "Shopping Assistant Service"
+       ],
+       "how": "syntax tree (calls, field reads, events, SQL) plus text patterns"
+      },
+      {
+       "language": "JavaScript",
+       "files": 6,
+       "services": [
+        "Currency Service",
+        "Payment Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      },
+      {
+       "language": "Java",
+       "files": 2,
+       "services": [
+        "Ad Service"
+       ],
+       "how": "text patterns (addresses, URLs, gRPC, field names, routes)"
+      }
+     ],
+     "not_read": [
+      {
+       "extension": ".mod",
+       "files": 4
+      },
+      {
+       "extension": ".csproj",
+       "files": 2
+      }
+     ],
+     "services_without_code": []
+    },
     "ai": {
      "source": "rule-based",
      "model": null,
@@ -11380,7 +11676,7 @@
   ],
   "recent": [
    {
-    "id": "AN-0AECDEBDE7",
+    "id": "AN-B11820AC72",
     "project_id": 1,
     "project_name": "Online Boutique (Google, open source)",
     "status": "completed",
@@ -11396,56 +11692,56 @@
       "label": "Repository inspection",
       "status": "done",
       "detail": "Snapshots of main and feature/rename-product-price-with-consumer-fix extracted with git archive",
-      "started_at": "2026-12-19T07:18:18.013697+00:00",
-      "finished_at": "2026-12-19T07:18:18.046166+00:00"
+      "started_at": "2026-12-19T14:41:32.483454+00:00",
+      "finished_at": "2026-12-19T14:41:32.517310+00:00"
      },
      {
       "key": "changes",
       "label": "Change detection",
       "status": "done",
       "detail": "4 changed file(s), 1 contract change(s), 1 breaking",
-      "started_at": "2026-12-19T07:18:18.047011+00:00",
-      "finished_at": "2026-12-19T07:18:18.289215+00:00"
+      "started_at": "2026-12-19T14:41:32.519577+00:00",
+      "finished_at": "2026-12-19T14:41:32.797439+00:00"
      },
      {
       "key": "services",
       "label": "Service discovery",
       "status": "done",
       "detail": "12 service(s) discovered",
-      "started_at": "2026-12-19T07:18:18.127460+00:00",
-      "finished_at": "2026-12-19T07:18:18.138124+00:00"
+      "started_at": "2026-12-19T14:41:32.602675+00:00",
+      "finished_at": "2026-12-19T14:41:32.615384+00:00"
      },
      {
       "key": "dependencies",
       "label": "Dependency extraction",
       "status": "done",
       "detail": "30 dependency record(s)",
-      "started_at": "2026-12-19T07:18:18.138912+00:00",
-      "finished_at": "2026-12-19T07:18:18.284132+00:00"
+      "started_at": "2026-12-19T14:41:32.616295+00:00",
+      "finished_at": "2026-12-19T14:41:32.781992+00:00"
      },
      {
       "key": "impact",
       "label": "Impact tracing",
       "status": "done",
       "detail": "0 potentially affected service(s)",
-      "started_at": "2026-12-19T07:18:18.290009+00:00",
-      "finished_at": "2026-12-19T07:18:18.295734+00:00"
+      "started_at": "2026-12-19T14:41:32.798470+00:00",
+      "finished_at": "2026-12-19T14:41:32.804283+00:00"
      },
      {
       "key": "risk",
       "label": "Risk calculation",
       "status": "done",
       "detail": "10/100 LOW",
-      "started_at": "2026-12-19T07:18:18.296475+00:00",
-      "finished_at": "2026-12-19T07:18:18.297125+00:00"
+      "started_at": "2026-12-19T14:41:32.805012+00:00",
+      "finished_at": "2026-12-19T14:41:32.805732+00:00"
      },
      {
       "key": "report",
       "label": "Report generation",
       "status": "done",
       "detail": "4 test recommendation(s)",
-      "started_at": "2026-12-19T07:18:18.297718+00:00",
-      "finished_at": "2026-12-19T07:18:18.300253+00:00"
+      "started_at": "2026-12-19T14:41:32.806340+00:00",
+      "finished_at": "2026-12-19T14:41:32.809008+00:00"
      }
     ],
     "risk_score": 10,
@@ -11483,12 +11779,12 @@
      "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. No consumer of the changed element was found."
     },
     "error": null,
-    "created_at": "2026-12-19T07:18:18.008111",
-    "started_at": "2026-12-19T07:18:18.011066",
-    "finished_at": "2026-12-19T07:18:18.301142"
+    "created_at": "2026-12-19T14:41:32.479574",
+    "started_at": "2026-12-19T14:41:32.482586",
+    "finished_at": "2026-12-19T14:41:32.809981"
    },
    {
-    "id": "AN-8A39C2F15D",
+    "id": "AN-27DCC90F1F",
     "project_id": 1,
     "project_name": "Online Boutique (Google, open source)",
     "status": "completed",
@@ -11504,56 +11800,56 @@
       "label": "Repository inspection",
       "status": "done",
       "detail": "Snapshots of main and feature/remove-empty-cart extracted with git archive",
-      "started_at": "2026-12-19T07:18:16.513767+00:00",
-      "finished_at": "2026-12-19T07:18:16.547960+00:00"
+      "started_at": "2026-12-19T14:41:30.961324+00:00",
+      "finished_at": "2026-12-19T14:41:30.995179+00:00"
      },
      {
       "key": "changes",
       "label": "Change detection",
       "status": "done",
       "detail": "2 changed file(s), 1 contract change(s), 1 breaking",
-      "started_at": "2026-12-19T07:18:16.549262+00:00",
-      "finished_at": "2026-12-19T07:18:16.786541+00:00"
+      "started_at": "2026-12-19T14:41:30.998367+00:00",
+      "finished_at": "2026-12-19T14:41:31.255860+00:00"
      },
      {
       "key": "services",
       "label": "Service discovery",
       "status": "done",
       "detail": "12 service(s) discovered",
-      "started_at": "2026-12-19T07:18:16.625313+00:00",
-      "finished_at": "2026-12-19T07:18:16.637187+00:00"
+      "started_at": "2026-12-19T14:41:31.080042+00:00",
+      "finished_at": "2026-12-19T14:41:31.091800+00:00"
      },
      {
       "key": "dependencies",
       "label": "Dependency extraction",
       "status": "done",
       "detail": "30 dependency record(s)",
-      "started_at": "2026-12-19T07:18:16.638071+00:00",
-      "finished_at": "2026-12-19T07:18:16.780246+00:00"
+      "started_at": "2026-12-19T14:41:31.092668+00:00",
+      "finished_at": "2026-12-19T14:41:31.250417+00:00"
      },
      {
       "key": "impact",
       "label": "Impact tracing",
       "status": "done",
       "detail": "2 potentially affected service(s)",
-      "started_at": "2026-12-19T07:18:16.787374+00:00",
-      "finished_at": "2026-12-19T07:18:16.789785+00:00"
+      "started_at": "2026-12-19T14:41:31.256652+00:00",
+      "finished_at": "2026-12-19T14:41:31.258771+00:00"
      },
      {
       "key": "risk",
       "label": "Risk calculation",
       "status": "done",
       "detail": "80/100 HIGH",
-      "started_at": "2026-12-19T07:18:16.790474+00:00",
-      "finished_at": "2026-12-19T07:18:16.791747+00:00"
+      "started_at": "2026-12-19T14:41:31.259418+00:00",
+      "finished_at": "2026-12-19T14:41:31.260530+00:00"
      },
      {
       "key": "report",
       "label": "Report generation",
       "status": "done",
       "detail": "4 test recommendation(s)",
-      "started_at": "2026-12-19T07:18:16.792351+00:00",
-      "finished_at": "2026-12-19T07:18:16.793521+00:00"
+      "started_at": "2026-12-19T14:41:31.261076+00:00",
+      "finished_at": "2026-12-19T14:41:31.262114+00:00"
      }
     ],
     "risk_score": 80,
@@ -11590,12 +11886,12 @@
      "headline": "rpc CartService.EmptyCart was removed. Callers get UNIMPLEMENTED at runtime. Checkout Service, Frontend read it."
     },
     "error": null,
-    "created_at": "2026-12-19T07:18:16.509797",
-    "started_at": "2026-12-19T07:18:16.512811",
-    "finished_at": "2026-12-19T07:18:16.794326"
+    "created_at": "2026-12-19T14:41:30.956638",
+    "started_at": "2026-12-19T14:41:30.959764",
+    "finished_at": "2026-12-19T14:41:31.262876"
    },
    {
-    "id": "AN-75B632D552",
+    "id": "AN-AF9652FBD6",
     "project_id": 1,
     "project_name": "Online Boutique (Google, open source)",
     "status": "completed",
@@ -11611,56 +11907,56 @@
       "label": "Repository inspection",
       "status": "done",
       "detail": "Snapshots of main and feature/add-product-discount extracted with git archive",
-      "started_at": "2026-12-19T07:18:15.002867+00:00",
-      "finished_at": "2026-12-19T07:18:15.036232+00:00"
+      "started_at": "2026-12-19T14:41:29.441747+00:00",
+      "finished_at": "2026-12-19T14:41:29.476802+00:00"
      },
      {
       "key": "changes",
       "label": "Change detection",
       "status": "done",
       "detail": "1 changed file(s), 1 contract change(s), 0 breaking",
-      "started_at": "2026-12-19T07:18:15.037464+00:00",
-      "finished_at": "2026-12-19T07:18:15.292251+00:00"
+      "started_at": "2026-12-19T14:41:29.477846+00:00",
+      "finished_at": "2026-12-19T14:41:29.731677+00:00"
      },
      {
       "key": "services",
       "label": "Service discovery",
       "status": "done",
       "detail": "12 service(s) discovered",
-      "started_at": "2026-12-19T07:18:15.123427+00:00",
-      "finished_at": "2026-12-19T07:18:15.135297+00:00"
+      "started_at": "2026-12-19T14:41:29.553305+00:00",
+      "finished_at": "2026-12-19T14:41:29.564300+00:00"
      },
      {
       "key": "dependencies",
       "label": "Dependency extraction",
       "status": "done",
       "detail": "30 dependency record(s)",
-      "started_at": "2026-12-19T07:18:15.136387+00:00",
-      "finished_at": "2026-12-19T07:18:15.286553+00:00"
+      "started_at": "2026-12-19T14:41:29.565181+00:00",
+      "finished_at": "2026-12-19T14:41:29.726371+00:00"
      },
      {
       "key": "impact",
       "label": "Impact tracing",
       "status": "done",
       "detail": "0 potentially affected service(s)",
-      "started_at": "2026-12-19T07:18:15.293195+00:00",
-      "finished_at": "2026-12-19T07:18:15.294310+00:00"
+      "started_at": "2026-12-19T14:41:29.732486+00:00",
+      "finished_at": "2026-12-19T14:41:29.733465+00:00"
      },
      {
       "key": "risk",
       "label": "Risk calculation",
       "status": "done",
       "detail": "2/100 LOW",
-      "started_at": "2026-12-19T07:18:15.294956+00:00",
-      "finished_at": "2026-12-19T07:18:15.295589+00:00"
+      "started_at": "2026-12-19T14:41:29.734088+00:00",
+      "finished_at": "2026-12-19T14:41:29.734711+00:00"
      },
      {
       "key": "report",
       "label": "Report generation",
       "status": "done",
       "detail": "1 test recommendation(s)",
-      "started_at": "2026-12-19T07:18:15.296123+00:00",
-      "finished_at": "2026-12-19T07:18:15.297189+00:00"
+      "started_at": "2026-12-19T14:41:29.735282+00:00",
+      "finished_at": "2026-12-19T14:41:29.736366+00:00"
      }
     ],
     "risk_score": 2,
@@ -11696,12 +11992,12 @@
      "headline": "1 non-breaking change(s); no consumer is expected to break."
     },
     "error": null,
-    "created_at": "2026-12-19T07:18:14.997080",
-    "started_at": "2026-12-19T07:18:15.001617",
-    "finished_at": "2026-12-19T07:18:15.298058"
+    "created_at": "2026-12-19T14:41:29.436950",
+    "started_at": "2026-12-19T14:41:29.440452",
+    "finished_at": "2026-12-19T14:41:29.737162"
    },
    {
-    "id": "AN-D6DAA4EE93",
+    "id": "AN-80FE0BDDB5",
     "project_id": 1,
     "project_name": "Online Boutique (Google, open source)",
     "status": "completed",
@@ -11717,56 +12013,56 @@
       "label": "Repository inspection",
       "status": "done",
       "detail": "Snapshots of main and feature/rename-product-price extracted with git archive",
-      "started_at": "2026-12-19T07:18:13.485727+00:00",
-      "finished_at": "2026-12-19T07:18:13.519915+00:00"
+      "started_at": "2026-12-19T14:41:27.907705+00:00",
+      "finished_at": "2026-12-19T14:41:27.944701+00:00"
      },
      {
       "key": "changes",
       "label": "Change detection",
       "status": "done",
       "detail": "1 changed file(s), 1 contract change(s), 1 breaking",
-      "started_at": "2026-12-19T07:18:13.521008+00:00",
-      "finished_at": "2026-12-19T07:18:13.764419+00:00"
+      "started_at": "2026-12-19T14:41:27.945676+00:00",
+      "finished_at": "2026-12-19T14:41:28.202105+00:00"
      },
      {
       "key": "services",
       "label": "Service discovery",
       "status": "done",
       "detail": "12 service(s) discovered",
-      "started_at": "2026-12-19T07:18:13.604343+00:00",
-      "finished_at": "2026-12-19T07:18:13.616599+00:00"
+      "started_at": "2026-12-19T14:41:28.024538+00:00",
+      "finished_at": "2026-12-19T14:41:28.035637+00:00"
      },
      {
       "key": "dependencies",
       "label": "Dependency extraction",
       "status": "done",
       "detail": "30 dependency record(s)",
-      "started_at": "2026-12-19T07:18:13.617541+00:00",
-      "finished_at": "2026-12-19T07:18:13.759224+00:00"
+      "started_at": "2026-12-19T14:41:28.036329+00:00",
+      "finished_at": "2026-12-19T14:41:28.197232+00:00"
      },
      {
       "key": "impact",
       "label": "Impact tracing",
       "status": "done",
       "detail": "2 potentially affected service(s)",
-      "started_at": "2026-12-19T07:18:13.765260+00:00",
-      "finished_at": "2026-12-19T07:18:13.771858+00:00"
+      "started_at": "2026-12-19T14:41:28.202834+00:00",
+      "finished_at": "2026-12-19T14:41:28.209350+00:00"
      },
      {
       "key": "risk",
       "label": "Risk calculation",
       "status": "done",
       "detail": "80/100 HIGH",
-      "started_at": "2026-12-19T07:18:13.772611+00:00",
-      "finished_at": "2026-12-19T07:18:13.773978+00:00"
+      "started_at": "2026-12-19T14:41:28.210037+00:00",
+      "finished_at": "2026-12-19T14:41:28.211309+00:00"
      },
      {
       "key": "report",
       "label": "Report generation",
       "status": "done",
       "detail": "8 test recommendation(s)",
-      "started_at": "2026-12-19T07:18:13.774626+00:00",
-      "finished_at": "2026-12-19T07:18:13.776097+00:00"
+      "started_at": "2026-12-19T14:41:28.211907+00:00",
+      "finished_at": "2026-12-19T14:41:28.213474+00:00"
      }
     ],
     "risk_score": 80,
@@ -11803,36 +12099,36 @@
      "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. Checkout Service, Frontend read it."
     },
     "error": null,
-    "created_at": "2026-12-19T07:18:13.479680",
-    "started_at": "2026-12-19T07:18:13.484457",
-    "finished_at": "2026-12-19T07:18:13.777252"
+    "created_at": "2026-12-19T14:41:27.901397",
+    "started_at": "2026-12-19T14:41:27.906121",
+    "finished_at": "2026-12-19T14:41:28.214501"
    }
   ],
   "timeline": [
    {
-    "id": "AN-D6DAA4EE93",
-    "created_at": "2026-12-19T07:18:13.479680",
+    "id": "AN-80FE0BDDB5",
+    "created_at": "2026-12-19T14:41:27.901397",
     "risk_score": 80,
     "risk_level": "HIGH",
     "title": "Scenario 1: rename Product.price_usd to price in demo.proto"
    },
    {
-    "id": "AN-75B632D552",
-    "created_at": "2026-12-19T07:18:14.997080",
+    "id": "AN-AF9652FBD6",
+    "created_at": "2026-12-19T14:41:29.436950",
     "risk_score": 2,
     "risk_level": "LOW",
     "title": "Scenario 2: add optional Product.discount_percent (field 7)"
    },
    {
-    "id": "AN-8A39C2F15D",
-    "created_at": "2026-12-19T07:18:16.509797",
+    "id": "AN-27DCC90F1F",
+    "created_at": "2026-12-19T14:41:30.956638",
     "risk_score": 80,
     "risk_level": "HIGH",
     "title": "Scenario 3: remove the CartService.EmptyCart rpc"
    },
    {
-    "id": "AN-0AECDEBDE7",
-    "created_at": "2026-12-19T07:18:18.008111",
+    "id": "AN-B11820AC72",
+    "created_at": "2026-12-19T14:41:32.479574",
     "risk_score": 10,
     "risk_level": "LOW",
     "title": "Bonus: rename price_usd, Frontend and Checkout updated in the same change"
@@ -11849,8 +12145,8 @@
    "github_repo": null,
    "default_branch": "main",
    "file_count": 100,
-   "created_at": "2026-12-19T07:18:13.038825",
-   "scanned_at": "2026-12-19T07:18:13.293002",
+   "created_at": "2026-12-19T14:41:27.461273",
+   "scanned_at": "2026-12-19T14:41:27.728766",
    "service_count": 12,
    "dependency_count": 30,
    "analysis_count": 4,
@@ -11866,8 +12162,8 @@
   "github_repo": null,
   "default_branch": "main",
   "file_count": 100,
-  "created_at": "2026-12-19T07:18:13.038825",
-  "scanned_at": "2026-12-19T07:18:13.293002",
+  "created_at": "2026-12-19T14:41:27.461273",
+  "scanned_at": "2026-12-19T14:41:27.728766",
   "service_count": 12,
   "dependency_count": 30,
   "analysis_count": 4,
@@ -13545,7 +13841,7 @@
  },
  "project_analyses": [
   {
-   "id": "AN-0AECDEBDE7",
+   "id": "AN-B11820AC72",
    "project_id": 1,
    "project_name": "Online Boutique (Google, open source)",
    "status": "completed",
@@ -13561,56 +13857,56 @@
      "label": "Repository inspection",
      "status": "done",
      "detail": "Snapshots of main and feature/rename-product-price-with-consumer-fix extracted with git archive",
-     "started_at": "2026-12-19T07:18:18.013697+00:00",
-     "finished_at": "2026-12-19T07:18:18.046166+00:00"
+     "started_at": "2026-12-19T14:41:32.483454+00:00",
+     "finished_at": "2026-12-19T14:41:32.517310+00:00"
     },
     {
      "key": "changes",
      "label": "Change detection",
      "status": "done",
      "detail": "4 changed file(s), 1 contract change(s), 1 breaking",
-     "started_at": "2026-12-19T07:18:18.047011+00:00",
-     "finished_at": "2026-12-19T07:18:18.289215+00:00"
+     "started_at": "2026-12-19T14:41:32.519577+00:00",
+     "finished_at": "2026-12-19T14:41:32.797439+00:00"
     },
     {
      "key": "services",
      "label": "Service discovery",
      "status": "done",
      "detail": "12 service(s) discovered",
-     "started_at": "2026-12-19T07:18:18.127460+00:00",
-     "finished_at": "2026-12-19T07:18:18.138124+00:00"
+     "started_at": "2026-12-19T14:41:32.602675+00:00",
+     "finished_at": "2026-12-19T14:41:32.615384+00:00"
     },
     {
      "key": "dependencies",
      "label": "Dependency extraction",
      "status": "done",
      "detail": "30 dependency record(s)",
-     "started_at": "2026-12-19T07:18:18.138912+00:00",
-     "finished_at": "2026-12-19T07:18:18.284132+00:00"
+     "started_at": "2026-12-19T14:41:32.616295+00:00",
+     "finished_at": "2026-12-19T14:41:32.781992+00:00"
     },
     {
      "key": "impact",
      "label": "Impact tracing",
      "status": "done",
      "detail": "0 potentially affected service(s)",
-     "started_at": "2026-12-19T07:18:18.290009+00:00",
-     "finished_at": "2026-12-19T07:18:18.295734+00:00"
+     "started_at": "2026-12-19T14:41:32.798470+00:00",
+     "finished_at": "2026-12-19T14:41:32.804283+00:00"
     },
     {
      "key": "risk",
      "label": "Risk calculation",
      "status": "done",
      "detail": "10/100 LOW",
-     "started_at": "2026-12-19T07:18:18.296475+00:00",
-     "finished_at": "2026-12-19T07:18:18.297125+00:00"
+     "started_at": "2026-12-19T14:41:32.805012+00:00",
+     "finished_at": "2026-12-19T14:41:32.805732+00:00"
     },
     {
      "key": "report",
      "label": "Report generation",
      "status": "done",
      "detail": "4 test recommendation(s)",
-     "started_at": "2026-12-19T07:18:18.297718+00:00",
-     "finished_at": "2026-12-19T07:18:18.300253+00:00"
+     "started_at": "2026-12-19T14:41:32.806340+00:00",
+     "finished_at": "2026-12-19T14:41:32.809008+00:00"
     }
    ],
    "risk_score": 10,
@@ -13648,12 +13944,12 @@
     "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. No consumer of the changed element was found."
    },
    "error": null,
-   "created_at": "2026-12-19T07:18:18.008111",
-   "started_at": "2026-12-19T07:18:18.011066",
-   "finished_at": "2026-12-19T07:18:18.301142"
+   "created_at": "2026-12-19T14:41:32.479574",
+   "started_at": "2026-12-19T14:41:32.482586",
+   "finished_at": "2026-12-19T14:41:32.809981"
   },
   {
-   "id": "AN-8A39C2F15D",
+   "id": "AN-27DCC90F1F",
    "project_id": 1,
    "project_name": "Online Boutique (Google, open source)",
    "status": "completed",
@@ -13669,56 +13965,56 @@
      "label": "Repository inspection",
      "status": "done",
      "detail": "Snapshots of main and feature/remove-empty-cart extracted with git archive",
-     "started_at": "2026-12-19T07:18:16.513767+00:00",
-     "finished_at": "2026-12-19T07:18:16.547960+00:00"
+     "started_at": "2026-12-19T14:41:30.961324+00:00",
+     "finished_at": "2026-12-19T14:41:30.995179+00:00"
     },
     {
      "key": "changes",
      "label": "Change detection",
      "status": "done",
      "detail": "2 changed file(s), 1 contract change(s), 1 breaking",
-     "started_at": "2026-12-19T07:18:16.549262+00:00",
-     "finished_at": "2026-12-19T07:18:16.786541+00:00"
+     "started_at": "2026-12-19T14:41:30.998367+00:00",
+     "finished_at": "2026-12-19T14:41:31.255860+00:00"
     },
     {
      "key": "services",
      "label": "Service discovery",
      "status": "done",
      "detail": "12 service(s) discovered",
-     "started_at": "2026-12-19T07:18:16.625313+00:00",
-     "finished_at": "2026-12-19T07:18:16.637187+00:00"
+     "started_at": "2026-12-19T14:41:31.080042+00:00",
+     "finished_at": "2026-12-19T14:41:31.091800+00:00"
     },
     {
      "key": "dependencies",
      "label": "Dependency extraction",
      "status": "done",
      "detail": "30 dependency record(s)",
-     "started_at": "2026-12-19T07:18:16.638071+00:00",
-     "finished_at": "2026-12-19T07:18:16.780246+00:00"
+     "started_at": "2026-12-19T14:41:31.092668+00:00",
+     "finished_at": "2026-12-19T14:41:31.250417+00:00"
     },
     {
      "key": "impact",
      "label": "Impact tracing",
      "status": "done",
      "detail": "2 potentially affected service(s)",
-     "started_at": "2026-12-19T07:18:16.787374+00:00",
-     "finished_at": "2026-12-19T07:18:16.789785+00:00"
+     "started_at": "2026-12-19T14:41:31.256652+00:00",
+     "finished_at": "2026-12-19T14:41:31.258771+00:00"
     },
     {
      "key": "risk",
      "label": "Risk calculation",
      "status": "done",
      "detail": "80/100 HIGH",
-     "started_at": "2026-12-19T07:18:16.790474+00:00",
-     "finished_at": "2026-12-19T07:18:16.791747+00:00"
+     "started_at": "2026-12-19T14:41:31.259418+00:00",
+     "finished_at": "2026-12-19T14:41:31.260530+00:00"
     },
     {
      "key": "report",
      "label": "Report generation",
      "status": "done",
      "detail": "4 test recommendation(s)",
-     "started_at": "2026-12-19T07:18:16.792351+00:00",
-     "finished_at": "2026-12-19T07:18:16.793521+00:00"
+     "started_at": "2026-12-19T14:41:31.261076+00:00",
+     "finished_at": "2026-12-19T14:41:31.262114+00:00"
     }
    ],
    "risk_score": 80,
@@ -13755,12 +14051,12 @@
     "headline": "rpc CartService.EmptyCart was removed. Callers get UNIMPLEMENTED at runtime. Checkout Service, Frontend read it."
    },
    "error": null,
-   "created_at": "2026-12-19T07:18:16.509797",
-   "started_at": "2026-12-19T07:18:16.512811",
-   "finished_at": "2026-12-19T07:18:16.794326"
+   "created_at": "2026-12-19T14:41:30.956638",
+   "started_at": "2026-12-19T14:41:30.959764",
+   "finished_at": "2026-12-19T14:41:31.262876"
   },
   {
-   "id": "AN-75B632D552",
+   "id": "AN-AF9652FBD6",
    "project_id": 1,
    "project_name": "Online Boutique (Google, open source)",
    "status": "completed",
@@ -13776,56 +14072,56 @@
      "label": "Repository inspection",
      "status": "done",
      "detail": "Snapshots of main and feature/add-product-discount extracted with git archive",
-     "started_at": "2026-12-19T07:18:15.002867+00:00",
-     "finished_at": "2026-12-19T07:18:15.036232+00:00"
+     "started_at": "2026-12-19T14:41:29.441747+00:00",
+     "finished_at": "2026-12-19T14:41:29.476802+00:00"
     },
     {
      "key": "changes",
      "label": "Change detection",
      "status": "done",
      "detail": "1 changed file(s), 1 contract change(s), 0 breaking",
-     "started_at": "2026-12-19T07:18:15.037464+00:00",
-     "finished_at": "2026-12-19T07:18:15.292251+00:00"
+     "started_at": "2026-12-19T14:41:29.477846+00:00",
+     "finished_at": "2026-12-19T14:41:29.731677+00:00"
     },
     {
      "key": "services",
      "label": "Service discovery",
      "status": "done",
      "detail": "12 service(s) discovered",
-     "started_at": "2026-12-19T07:18:15.123427+00:00",
-     "finished_at": "2026-12-19T07:18:15.135297+00:00"
+     "started_at": "2026-12-19T14:41:29.553305+00:00",
+     "finished_at": "2026-12-19T14:41:29.564300+00:00"
     },
     {
      "key": "dependencies",
      "label": "Dependency extraction",
      "status": "done",
      "detail": "30 dependency record(s)",
-     "started_at": "2026-12-19T07:18:15.136387+00:00",
-     "finished_at": "2026-12-19T07:18:15.286553+00:00"
+     "started_at": "2026-12-19T14:41:29.565181+00:00",
+     "finished_at": "2026-12-19T14:41:29.726371+00:00"
     },
     {
      "key": "impact",
      "label": "Impact tracing",
      "status": "done",
      "detail": "0 potentially affected service(s)",
-     "started_at": "2026-12-19T07:18:15.293195+00:00",
-     "finished_at": "2026-12-19T07:18:15.294310+00:00"
+     "started_at": "2026-12-19T14:41:29.732486+00:00",
+     "finished_at": "2026-12-19T14:41:29.733465+00:00"
     },
     {
      "key": "risk",
      "label": "Risk calculation",
      "status": "done",
      "detail": "2/100 LOW",
-     "started_at": "2026-12-19T07:18:15.294956+00:00",
-     "finished_at": "2026-12-19T07:18:15.295589+00:00"
+     "started_at": "2026-12-19T14:41:29.734088+00:00",
+     "finished_at": "2026-12-19T14:41:29.734711+00:00"
     },
     {
      "key": "report",
      "label": "Report generation",
      "status": "done",
      "detail": "1 test recommendation(s)",
-     "started_at": "2026-12-19T07:18:15.296123+00:00",
-     "finished_at": "2026-12-19T07:18:15.297189+00:00"
+     "started_at": "2026-12-19T14:41:29.735282+00:00",
+     "finished_at": "2026-12-19T14:41:29.736366+00:00"
     }
    ],
    "risk_score": 2,
@@ -13861,12 +14157,12 @@
     "headline": "1 non-breaking change(s); no consumer is expected to break."
    },
    "error": null,
-   "created_at": "2026-12-19T07:18:14.997080",
-   "started_at": "2026-12-19T07:18:15.001617",
-   "finished_at": "2026-12-19T07:18:15.298058"
+   "created_at": "2026-12-19T14:41:29.436950",
+   "started_at": "2026-12-19T14:41:29.440452",
+   "finished_at": "2026-12-19T14:41:29.737162"
   },
   {
-   "id": "AN-D6DAA4EE93",
+   "id": "AN-80FE0BDDB5",
    "project_id": 1,
    "project_name": "Online Boutique (Google, open source)",
    "status": "completed",
@@ -13882,56 +14178,56 @@
      "label": "Repository inspection",
      "status": "done",
      "detail": "Snapshots of main and feature/rename-product-price extracted with git archive",
-     "started_at": "2026-12-19T07:18:13.485727+00:00",
-     "finished_at": "2026-12-19T07:18:13.519915+00:00"
+     "started_at": "2026-12-19T14:41:27.907705+00:00",
+     "finished_at": "2026-12-19T14:41:27.944701+00:00"
     },
     {
      "key": "changes",
      "label": "Change detection",
      "status": "done",
      "detail": "1 changed file(s), 1 contract change(s), 1 breaking",
-     "started_at": "2026-12-19T07:18:13.521008+00:00",
-     "finished_at": "2026-12-19T07:18:13.764419+00:00"
+     "started_at": "2026-12-19T14:41:27.945676+00:00",
+     "finished_at": "2026-12-19T14:41:28.202105+00:00"
     },
     {
      "key": "services",
      "label": "Service discovery",
      "status": "done",
      "detail": "12 service(s) discovered",
-     "started_at": "2026-12-19T07:18:13.604343+00:00",
-     "finished_at": "2026-12-19T07:18:13.616599+00:00"
+     "started_at": "2026-12-19T14:41:28.024538+00:00",
+     "finished_at": "2026-12-19T14:41:28.035637+00:00"
     },
     {
      "key": "dependencies",
      "label": "Dependency extraction",
      "status": "done",
      "detail": "30 dependency record(s)",
-     "started_at": "2026-12-19T07:18:13.617541+00:00",
-     "finished_at": "2026-12-19T07:18:13.759224+00:00"
+     "started_at": "2026-12-19T14:41:28.036329+00:00",
+     "finished_at": "2026-12-19T14:41:28.197232+00:00"
     },
     {
      "key": "impact",
      "label": "Impact tracing",
      "status": "done",
      "detail": "2 potentially affected service(s)",
-     "started_at": "2026-12-19T07:18:13.765260+00:00",
-     "finished_at": "2026-12-19T07:18:13.771858+00:00"
+     "started_at": "2026-12-19T14:41:28.202834+00:00",
+     "finished_at": "2026-12-19T14:41:28.209350+00:00"
     },
     {
      "key": "risk",
      "label": "Risk calculation",
      "status": "done",
      "detail": "80/100 HIGH",
-     "started_at": "2026-12-19T07:18:13.772611+00:00",
-     "finished_at": "2026-12-19T07:18:13.773978+00:00"
+     "started_at": "2026-12-19T14:41:28.210037+00:00",
+     "finished_at": "2026-12-19T14:41:28.211309+00:00"
     },
     {
      "key": "report",
      "label": "Report generation",
      "status": "done",
      "detail": "8 test recommendation(s)",
-     "started_at": "2026-12-19T07:18:13.774626+00:00",
-     "finished_at": "2026-12-19T07:18:13.776097+00:00"
+     "started_at": "2026-12-19T14:41:28.211907+00:00",
+     "finished_at": "2026-12-19T14:41:28.213474+00:00"
     }
    ],
    "risk_score": 80,
@@ -13968,14 +14264,14 @@
     "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. Checkout Service, Frontend read it."
    },
    "error": null,
-   "created_at": "2026-12-19T07:18:13.479680",
-   "started_at": "2026-12-19T07:18:13.484457",
-   "finished_at": "2026-12-19T07:18:13.777252"
+   "created_at": "2026-12-19T14:41:27.901397",
+   "started_at": "2026-12-19T14:41:27.906121",
+   "finished_at": "2026-12-19T14:41:28.214501"
   }
  ],
  "recent": [
   {
-   "id": "AN-0AECDEBDE7",
+   "id": "AN-B11820AC72",
    "project_id": 1,
    "project_name": "Online Boutique (Google, open source)",
    "status": "completed",
@@ -13991,56 +14287,56 @@
      "label": "Repository inspection",
      "status": "done",
      "detail": "Snapshots of main and feature/rename-product-price-with-consumer-fix extracted with git archive",
-     "started_at": "2026-12-19T07:18:18.013697+00:00",
-     "finished_at": "2026-12-19T07:18:18.046166+00:00"
+     "started_at": "2026-12-19T14:41:32.483454+00:00",
+     "finished_at": "2026-12-19T14:41:32.517310+00:00"
     },
     {
      "key": "changes",
      "label": "Change detection",
      "status": "done",
      "detail": "4 changed file(s), 1 contract change(s), 1 breaking",
-     "started_at": "2026-12-19T07:18:18.047011+00:00",
-     "finished_at": "2026-12-19T07:18:18.289215+00:00"
+     "started_at": "2026-12-19T14:41:32.519577+00:00",
+     "finished_at": "2026-12-19T14:41:32.797439+00:00"
     },
     {
      "key": "services",
      "label": "Service discovery",
      "status": "done",
      "detail": "12 service(s) discovered",
-     "started_at": "2026-12-19T07:18:18.127460+00:00",
-     "finished_at": "2026-12-19T07:18:18.138124+00:00"
+     "started_at": "2026-12-19T14:41:32.602675+00:00",
+     "finished_at": "2026-12-19T14:41:32.615384+00:00"
     },
     {
      "key": "dependencies",
      "label": "Dependency extraction",
      "status": "done",
      "detail": "30 dependency record(s)",
-     "started_at": "2026-12-19T07:18:18.138912+00:00",
-     "finished_at": "2026-12-19T07:18:18.284132+00:00"
+     "started_at": "2026-12-19T14:41:32.616295+00:00",
+     "finished_at": "2026-12-19T14:41:32.781992+00:00"
     },
     {
      "key": "impact",
      "label": "Impact tracing",
      "status": "done",
      "detail": "0 potentially affected service(s)",
-     "started_at": "2026-12-19T07:18:18.290009+00:00",
-     "finished_at": "2026-12-19T07:18:18.295734+00:00"
+     "started_at": "2026-12-19T14:41:32.798470+00:00",
+     "finished_at": "2026-12-19T14:41:32.804283+00:00"
     },
     {
      "key": "risk",
      "label": "Risk calculation",
      "status": "done",
      "detail": "10/100 LOW",
-     "started_at": "2026-12-19T07:18:18.296475+00:00",
-     "finished_at": "2026-12-19T07:18:18.297125+00:00"
+     "started_at": "2026-12-19T14:41:32.805012+00:00",
+     "finished_at": "2026-12-19T14:41:32.805732+00:00"
     },
     {
      "key": "report",
      "label": "Report generation",
      "status": "done",
      "detail": "4 test recommendation(s)",
-     "started_at": "2026-12-19T07:18:18.297718+00:00",
-     "finished_at": "2026-12-19T07:18:18.300253+00:00"
+     "started_at": "2026-12-19T14:41:32.806340+00:00",
+     "finished_at": "2026-12-19T14:41:32.809008+00:00"
     }
    ],
    "risk_score": 10,
@@ -14078,12 +14374,12 @@
     "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. No consumer of the changed element was found."
    },
    "error": null,
-   "created_at": "2026-12-19T07:18:18.008111",
-   "started_at": "2026-12-19T07:18:18.011066",
-   "finished_at": "2026-12-19T07:18:18.301142"
+   "created_at": "2026-12-19T14:41:32.479574",
+   "started_at": "2026-12-19T14:41:32.482586",
+   "finished_at": "2026-12-19T14:41:32.809981"
   },
   {
-   "id": "AN-8A39C2F15D",
+   "id": "AN-27DCC90F1F",
    "project_id": 1,
    "project_name": "Online Boutique (Google, open source)",
    "status": "completed",
@@ -14099,56 +14395,56 @@
      "label": "Repository inspection",
      "status": "done",
      "detail": "Snapshots of main and feature/remove-empty-cart extracted with git archive",
-     "started_at": "2026-12-19T07:18:16.513767+00:00",
-     "finished_at": "2026-12-19T07:18:16.547960+00:00"
+     "started_at": "2026-12-19T14:41:30.961324+00:00",
+     "finished_at": "2026-12-19T14:41:30.995179+00:00"
     },
     {
      "key": "changes",
      "label": "Change detection",
      "status": "done",
      "detail": "2 changed file(s), 1 contract change(s), 1 breaking",
-     "started_at": "2026-12-19T07:18:16.549262+00:00",
-     "finished_at": "2026-12-19T07:18:16.786541+00:00"
+     "started_at": "2026-12-19T14:41:30.998367+00:00",
+     "finished_at": "2026-12-19T14:41:31.255860+00:00"
     },
     {
      "key": "services",
      "label": "Service discovery",
      "status": "done",
      "detail": "12 service(s) discovered",
-     "started_at": "2026-12-19T07:18:16.625313+00:00",
-     "finished_at": "2026-12-19T07:18:16.637187+00:00"
+     "started_at": "2026-12-19T14:41:31.080042+00:00",
+     "finished_at": "2026-12-19T14:41:31.091800+00:00"
     },
     {
      "key": "dependencies",
      "label": "Dependency extraction",
      "status": "done",
      "detail": "30 dependency record(s)",
-     "started_at": "2026-12-19T07:18:16.638071+00:00",
-     "finished_at": "2026-12-19T07:18:16.780246+00:00"
+     "started_at": "2026-12-19T14:41:31.092668+00:00",
+     "finished_at": "2026-12-19T14:41:31.250417+00:00"
     },
     {
      "key": "impact",
      "label": "Impact tracing",
      "status": "done",
      "detail": "2 potentially affected service(s)",
-     "started_at": "2026-12-19T07:18:16.787374+00:00",
-     "finished_at": "2026-12-19T07:18:16.789785+00:00"
+     "started_at": "2026-12-19T14:41:31.256652+00:00",
+     "finished_at": "2026-12-19T14:41:31.258771+00:00"
     },
     {
      "key": "risk",
      "label": "Risk calculation",
      "status": "done",
      "detail": "80/100 HIGH",
-     "started_at": "2026-12-19T07:18:16.790474+00:00",
-     "finished_at": "2026-12-19T07:18:16.791747+00:00"
+     "started_at": "2026-12-19T14:41:31.259418+00:00",
+     "finished_at": "2026-12-19T14:41:31.260530+00:00"
     },
     {
      "key": "report",
      "label": "Report generation",
      "status": "done",
      "detail": "4 test recommendation(s)",
-     "started_at": "2026-12-19T07:18:16.792351+00:00",
-     "finished_at": "2026-12-19T07:18:16.793521+00:00"
+     "started_at": "2026-12-19T14:41:31.261076+00:00",
+     "finished_at": "2026-12-19T14:41:31.262114+00:00"
     }
    ],
    "risk_score": 80,
@@ -14185,12 +14481,12 @@
     "headline": "rpc CartService.EmptyCart was removed. Callers get UNIMPLEMENTED at runtime. Checkout Service, Frontend read it."
    },
    "error": null,
-   "created_at": "2026-12-19T07:18:16.509797",
-   "started_at": "2026-12-19T07:18:16.512811",
-   "finished_at": "2026-12-19T07:18:16.794326"
+   "created_at": "2026-12-19T14:41:30.956638",
+   "started_at": "2026-12-19T14:41:30.959764",
+   "finished_at": "2026-12-19T14:41:31.262876"
   },
   {
-   "id": "AN-75B632D552",
+   "id": "AN-AF9652FBD6",
    "project_id": 1,
    "project_name": "Online Boutique (Google, open source)",
    "status": "completed",
@@ -14206,56 +14502,56 @@
      "label": "Repository inspection",
      "status": "done",
      "detail": "Snapshots of main and feature/add-product-discount extracted with git archive",
-     "started_at": "2026-12-19T07:18:15.002867+00:00",
-     "finished_at": "2026-12-19T07:18:15.036232+00:00"
+     "started_at": "2026-12-19T14:41:29.441747+00:00",
+     "finished_at": "2026-12-19T14:41:29.476802+00:00"
     },
     {
      "key": "changes",
      "label": "Change detection",
      "status": "done",
      "detail": "1 changed file(s), 1 contract change(s), 0 breaking",
-     "started_at": "2026-12-19T07:18:15.037464+00:00",
-     "finished_at": "2026-12-19T07:18:15.292251+00:00"
+     "started_at": "2026-12-19T14:41:29.477846+00:00",
+     "finished_at": "2026-12-19T14:41:29.731677+00:00"
     },
     {
      "key": "services",
      "label": "Service discovery",
      "status": "done",
      "detail": "12 service(s) discovered",
-     "started_at": "2026-12-19T07:18:15.123427+00:00",
-     "finished_at": "2026-12-19T07:18:15.135297+00:00"
+     "started_at": "2026-12-19T14:41:29.553305+00:00",
+     "finished_at": "2026-12-19T14:41:29.564300+00:00"
     },
     {
      "key": "dependencies",
      "label": "Dependency extraction",
      "status": "done",
      "detail": "30 dependency record(s)",
-     "started_at": "2026-12-19T07:18:15.136387+00:00",
-     "finished_at": "2026-12-19T07:18:15.286553+00:00"
+     "started_at": "2026-12-19T14:41:29.565181+00:00",
+     "finished_at": "2026-12-19T14:41:29.726371+00:00"
     },
     {
      "key": "impact",
      "label": "Impact tracing",
      "status": "done",
      "detail": "0 potentially affected service(s)",
-     "started_at": "2026-12-19T07:18:15.293195+00:00",
-     "finished_at": "2026-12-19T07:18:15.294310+00:00"
+     "started_at": "2026-12-19T14:41:29.732486+00:00",
+     "finished_at": "2026-12-19T14:41:29.733465+00:00"
     },
     {
      "key": "risk",
      "label": "Risk calculation",
      "status": "done",
      "detail": "2/100 LOW",
-     "started_at": "2026-12-19T07:18:15.294956+00:00",
-     "finished_at": "2026-12-19T07:18:15.295589+00:00"
+     "started_at": "2026-12-19T14:41:29.734088+00:00",
+     "finished_at": "2026-12-19T14:41:29.734711+00:00"
     },
     {
      "key": "report",
      "label": "Report generation",
      "status": "done",
      "detail": "1 test recommendation(s)",
-     "started_at": "2026-12-19T07:18:15.296123+00:00",
-     "finished_at": "2026-12-19T07:18:15.297189+00:00"
+     "started_at": "2026-12-19T14:41:29.735282+00:00",
+     "finished_at": "2026-12-19T14:41:29.736366+00:00"
     }
    ],
    "risk_score": 2,
@@ -14291,12 +14587,12 @@
     "headline": "1 non-breaking change(s); no consumer is expected to break."
    },
    "error": null,
-   "created_at": "2026-12-19T07:18:14.997080",
-   "started_at": "2026-12-19T07:18:15.001617",
-   "finished_at": "2026-12-19T07:18:15.298058"
+   "created_at": "2026-12-19T14:41:29.436950",
+   "started_at": "2026-12-19T14:41:29.440452",
+   "finished_at": "2026-12-19T14:41:29.737162"
   },
   {
-   "id": "AN-D6DAA4EE93",
+   "id": "AN-80FE0BDDB5",
    "project_id": 1,
    "project_name": "Online Boutique (Google, open source)",
    "status": "completed",
@@ -14312,56 +14608,56 @@
      "label": "Repository inspection",
      "status": "done",
      "detail": "Snapshots of main and feature/rename-product-price extracted with git archive",
-     "started_at": "2026-12-19T07:18:13.485727+00:00",
-     "finished_at": "2026-12-19T07:18:13.519915+00:00"
+     "started_at": "2026-12-19T14:41:27.907705+00:00",
+     "finished_at": "2026-12-19T14:41:27.944701+00:00"
     },
     {
      "key": "changes",
      "label": "Change detection",
      "status": "done",
      "detail": "1 changed file(s), 1 contract change(s), 1 breaking",
-     "started_at": "2026-12-19T07:18:13.521008+00:00",
-     "finished_at": "2026-12-19T07:18:13.764419+00:00"
+     "started_at": "2026-12-19T14:41:27.945676+00:00",
+     "finished_at": "2026-12-19T14:41:28.202105+00:00"
     },
     {
      "key": "services",
      "label": "Service discovery",
      "status": "done",
      "detail": "12 service(s) discovered",
-     "started_at": "2026-12-19T07:18:13.604343+00:00",
-     "finished_at": "2026-12-19T07:18:13.616599+00:00"
+     "started_at": "2026-12-19T14:41:28.024538+00:00",
+     "finished_at": "2026-12-19T14:41:28.035637+00:00"
     },
     {
      "key": "dependencies",
      "label": "Dependency extraction",
      "status": "done",
      "detail": "30 dependency record(s)",
-     "started_at": "2026-12-19T07:18:13.617541+00:00",
-     "finished_at": "2026-12-19T07:18:13.759224+00:00"
+     "started_at": "2026-12-19T14:41:28.036329+00:00",
+     "finished_at": "2026-12-19T14:41:28.197232+00:00"
     },
     {
      "key": "impact",
      "label": "Impact tracing",
      "status": "done",
      "detail": "2 potentially affected service(s)",
-     "started_at": "2026-12-19T07:18:13.765260+00:00",
-     "finished_at": "2026-12-19T07:18:13.771858+00:00"
+     "started_at": "2026-12-19T14:41:28.202834+00:00",
+     "finished_at": "2026-12-19T14:41:28.209350+00:00"
     },
     {
      "key": "risk",
      "label": "Risk calculation",
      "status": "done",
      "detail": "80/100 HIGH",
-     "started_at": "2026-12-19T07:18:13.772611+00:00",
-     "finished_at": "2026-12-19T07:18:13.773978+00:00"
+     "started_at": "2026-12-19T14:41:28.210037+00:00",
+     "finished_at": "2026-12-19T14:41:28.211309+00:00"
     },
     {
      "key": "report",
      "label": "Report generation",
      "status": "done",
      "detail": "8 test recommendation(s)",
-     "started_at": "2026-12-19T07:18:13.774626+00:00",
-     "finished_at": "2026-12-19T07:18:13.776097+00:00"
+     "started_at": "2026-12-19T14:41:28.211907+00:00",
+     "finished_at": "2026-12-19T14:41:28.213474+00:00"
     }
    ],
    "risk_score": 80,
@@ -14398,20 +14694,20 @@
     "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. Checkout Service, Frontend read it."
    },
    "error": null,
-   "created_at": "2026-12-19T07:18:13.479680",
-   "started_at": "2026-12-19T07:18:13.484457",
-   "finished_at": "2026-12-19T07:18:13.777252"
+   "created_at": "2026-12-19T14:41:27.901397",
+   "started_at": "2026-12-19T14:41:27.906121",
+   "finished_at": "2026-12-19T14:41:28.214501"
   }
  ],
  "history": [
   {
-   "analysis_id": "AN-0AECDEBDE7",
+   "analysis_id": "AN-B11820AC72",
    "title": "Bonus: rename price_usd, Frontend and Checkout updated in the same change",
    "project": "Online Boutique (Google, open source)",
    "project_id": 1,
    "status": "completed",
    "mode": "branches",
-   "created_at": "2026-12-19T07:18:18.008111",
+   "created_at": "2026-12-19T14:41:32.479574",
    "changed_services": [
     "Checkout Service",
     "Frontend",
@@ -14424,13 +14720,13 @@
    "source_service": null
   },
   {
-   "analysis_id": "AN-8A39C2F15D",
+   "analysis_id": "AN-27DCC90F1F",
    "title": "Scenario 3: remove the CartService.EmptyCart rpc",
    "project": "Online Boutique (Google, open source)",
    "project_id": 1,
    "status": "completed",
    "mode": "branches",
-   "created_at": "2026-12-19T07:18:16.509797",
+   "created_at": "2026-12-19T14:41:30.956638",
    "changed_services": [
     "Cart Service"
    ],
@@ -14441,13 +14737,13 @@
    "source_service": null
   },
   {
-   "analysis_id": "AN-75B632D552",
+   "analysis_id": "AN-AF9652FBD6",
    "title": "Scenario 2: add optional Product.discount_percent (field 7)",
    "project": "Online Boutique (Google, open source)",
    "project_id": 1,
    "status": "completed",
    "mode": "branches",
-   "created_at": "2026-12-19T07:18:14.997080",
+   "created_at": "2026-12-19T14:41:29.436950",
    "changed_services": [
     "Product Catalog Service"
    ],
@@ -14458,13 +14754,13 @@
    "source_service": null
   },
   {
-   "analysis_id": "AN-D6DAA4EE93",
+   "analysis_id": "AN-80FE0BDDB5",
    "title": "Scenario 1: rename Product.price_usd to price in demo.proto",
    "project": "Online Boutique (Google, open source)",
    "project_id": 1,
    "status": "completed",
    "mode": "branches",
-   "created_at": "2026-12-19T07:18:13.479680",
+   "created_at": "2026-12-19T14:41:27.901397",
    "changed_services": [
     "Product Catalog Service"
    ],
@@ -14476,15 +14772,15 @@
   }
  ],
  "comparisons": {
-  "AN-D6DAA4EE93|AN-75B632D552": {
+  "AN-80FE0BDDB5|AN-AF9652FBD6": {
    "a": {
-    "analysis_id": "AN-D6DAA4EE93",
+    "analysis_id": "AN-80FE0BDDB5",
     "title": "Scenario 1: rename Product.price_usd to price in demo.proto",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:13.479680",
+    "created_at": "2026-12-19T14:41:27.901397",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -14496,13 +14792,13 @@
     "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. Checkout Service, Frontend read it."
    },
    "b": {
-    "analysis_id": "AN-75B632D552",
+    "analysis_id": "AN-AF9652FBD6",
     "title": "Scenario 2: add optional Product.discount_percent (field 7)",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:14.997080",
+    "created_at": "2026-12-19T14:41:29.436950",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -14616,15 +14912,15 @@
     }
    ]
   },
-  "AN-D6DAA4EE93|AN-8A39C2F15D": {
+  "AN-80FE0BDDB5|AN-27DCC90F1F": {
    "a": {
-    "analysis_id": "AN-D6DAA4EE93",
+    "analysis_id": "AN-80FE0BDDB5",
     "title": "Scenario 1: rename Product.price_usd to price in demo.proto",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:13.479680",
+    "created_at": "2026-12-19T14:41:27.901397",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -14636,13 +14932,13 @@
     "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. Checkout Service, Frontend read it."
    },
    "b": {
-    "analysis_id": "AN-8A39C2F15D",
+    "analysis_id": "AN-27DCC90F1F",
     "title": "Scenario 3: remove the CartService.EmptyCart rpc",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:16.509797",
+    "created_at": "2026-12-19T14:41:30.956638",
     "changed_services": [
      "Cart Service"
     ],
@@ -14756,15 +15052,15 @@
     }
    ]
   },
-  "AN-D6DAA4EE93|AN-0AECDEBDE7": {
+  "AN-80FE0BDDB5|AN-B11820AC72": {
    "a": {
-    "analysis_id": "AN-D6DAA4EE93",
+    "analysis_id": "AN-80FE0BDDB5",
     "title": "Scenario 1: rename Product.price_usd to price in demo.proto",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:13.479680",
+    "created_at": "2026-12-19T14:41:27.901397",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -14776,13 +15072,13 @@
     "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. Checkout Service, Frontend read it."
    },
    "b": {
-    "analysis_id": "AN-0AECDEBDE7",
+    "analysis_id": "AN-B11820AC72",
     "title": "Bonus: rename price_usd, Frontend and Checkout updated in the same change",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:18.008111",
+    "created_at": "2026-12-19T14:41:32.479574",
     "changed_services": [
      "Checkout Service",
      "Frontend",
@@ -14898,15 +15194,15 @@
     }
    ]
   },
-  "AN-75B632D552|AN-D6DAA4EE93": {
+  "AN-AF9652FBD6|AN-80FE0BDDB5": {
    "a": {
-    "analysis_id": "AN-75B632D552",
+    "analysis_id": "AN-AF9652FBD6",
     "title": "Scenario 2: add optional Product.discount_percent (field 7)",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:14.997080",
+    "created_at": "2026-12-19T14:41:29.436950",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -14918,13 +15214,13 @@
     "headline": "1 non-breaking change(s); no consumer is expected to break."
    },
    "b": {
-    "analysis_id": "AN-D6DAA4EE93",
+    "analysis_id": "AN-80FE0BDDB5",
     "title": "Scenario 1: rename Product.price_usd to price in demo.proto",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:13.479680",
+    "created_at": "2026-12-19T14:41:27.901397",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -15038,15 +15334,15 @@
     }
    ]
   },
-  "AN-75B632D552|AN-8A39C2F15D": {
+  "AN-AF9652FBD6|AN-27DCC90F1F": {
    "a": {
-    "analysis_id": "AN-75B632D552",
+    "analysis_id": "AN-AF9652FBD6",
     "title": "Scenario 2: add optional Product.discount_percent (field 7)",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:14.997080",
+    "created_at": "2026-12-19T14:41:29.436950",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -15058,13 +15354,13 @@
     "headline": "1 non-breaking change(s); no consumer is expected to break."
    },
    "b": {
-    "analysis_id": "AN-8A39C2F15D",
+    "analysis_id": "AN-27DCC90F1F",
     "title": "Scenario 3: remove the CartService.EmptyCart rpc",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:16.509797",
+    "created_at": "2026-12-19T14:41:30.956638",
     "changed_services": [
      "Cart Service"
     ],
@@ -15178,15 +15474,15 @@
     }
    ]
   },
-  "AN-75B632D552|AN-0AECDEBDE7": {
+  "AN-AF9652FBD6|AN-B11820AC72": {
    "a": {
-    "analysis_id": "AN-75B632D552",
+    "analysis_id": "AN-AF9652FBD6",
     "title": "Scenario 2: add optional Product.discount_percent (field 7)",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:14.997080",
+    "created_at": "2026-12-19T14:41:29.436950",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -15198,13 +15494,13 @@
     "headline": "1 non-breaking change(s); no consumer is expected to break."
    },
    "b": {
-    "analysis_id": "AN-0AECDEBDE7",
+    "analysis_id": "AN-B11820AC72",
     "title": "Bonus: rename price_usd, Frontend and Checkout updated in the same change",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:18.008111",
+    "created_at": "2026-12-19T14:41:32.479574",
     "changed_services": [
      "Checkout Service",
      "Frontend",
@@ -15320,15 +15616,15 @@
     }
    ]
   },
-  "AN-8A39C2F15D|AN-D6DAA4EE93": {
+  "AN-27DCC90F1F|AN-80FE0BDDB5": {
    "a": {
-    "analysis_id": "AN-8A39C2F15D",
+    "analysis_id": "AN-27DCC90F1F",
     "title": "Scenario 3: remove the CartService.EmptyCart rpc",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:16.509797",
+    "created_at": "2026-12-19T14:41:30.956638",
     "changed_services": [
      "Cart Service"
     ],
@@ -15340,13 +15636,13 @@
     "headline": "rpc CartService.EmptyCart was removed. Callers get UNIMPLEMENTED at runtime. Checkout Service, Frontend read it."
    },
    "b": {
-    "analysis_id": "AN-D6DAA4EE93",
+    "analysis_id": "AN-80FE0BDDB5",
     "title": "Scenario 1: rename Product.price_usd to price in demo.proto",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:13.479680",
+    "created_at": "2026-12-19T14:41:27.901397",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -15460,15 +15756,15 @@
     }
    ]
   },
-  "AN-8A39C2F15D|AN-75B632D552": {
+  "AN-27DCC90F1F|AN-AF9652FBD6": {
    "a": {
-    "analysis_id": "AN-8A39C2F15D",
+    "analysis_id": "AN-27DCC90F1F",
     "title": "Scenario 3: remove the CartService.EmptyCart rpc",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:16.509797",
+    "created_at": "2026-12-19T14:41:30.956638",
     "changed_services": [
      "Cart Service"
     ],
@@ -15480,13 +15776,13 @@
     "headline": "rpc CartService.EmptyCart was removed. Callers get UNIMPLEMENTED at runtime. Checkout Service, Frontend read it."
    },
    "b": {
-    "analysis_id": "AN-75B632D552",
+    "analysis_id": "AN-AF9652FBD6",
     "title": "Scenario 2: add optional Product.discount_percent (field 7)",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:14.997080",
+    "created_at": "2026-12-19T14:41:29.436950",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -15600,15 +15896,15 @@
     }
    ]
   },
-  "AN-8A39C2F15D|AN-0AECDEBDE7": {
+  "AN-27DCC90F1F|AN-B11820AC72": {
    "a": {
-    "analysis_id": "AN-8A39C2F15D",
+    "analysis_id": "AN-27DCC90F1F",
     "title": "Scenario 3: remove the CartService.EmptyCart rpc",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:16.509797",
+    "created_at": "2026-12-19T14:41:30.956638",
     "changed_services": [
      "Cart Service"
     ],
@@ -15620,13 +15916,13 @@
     "headline": "rpc CartService.EmptyCart was removed. Callers get UNIMPLEMENTED at runtime. Checkout Service, Frontend read it."
    },
    "b": {
-    "analysis_id": "AN-0AECDEBDE7",
+    "analysis_id": "AN-B11820AC72",
     "title": "Bonus: rename price_usd, Frontend and Checkout updated in the same change",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:18.008111",
+    "created_at": "2026-12-19T14:41:32.479574",
     "changed_services": [
      "Checkout Service",
      "Frontend",
@@ -15742,15 +16038,15 @@
     }
    ]
   },
-  "AN-0AECDEBDE7|AN-D6DAA4EE93": {
+  "AN-B11820AC72|AN-80FE0BDDB5": {
    "a": {
-    "analysis_id": "AN-0AECDEBDE7",
+    "analysis_id": "AN-B11820AC72",
     "title": "Bonus: rename price_usd, Frontend and Checkout updated in the same change",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:18.008111",
+    "created_at": "2026-12-19T14:41:32.479574",
     "changed_services": [
      "Checkout Service",
      "Frontend",
@@ -15764,13 +16060,13 @@
     "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. No consumer of the changed element was found."
    },
    "b": {
-    "analysis_id": "AN-D6DAA4EE93",
+    "analysis_id": "AN-80FE0BDDB5",
     "title": "Scenario 1: rename Product.price_usd to price in demo.proto",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:13.479680",
+    "created_at": "2026-12-19T14:41:27.901397",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -15884,15 +16180,15 @@
     }
    ]
   },
-  "AN-0AECDEBDE7|AN-75B632D552": {
+  "AN-B11820AC72|AN-AF9652FBD6": {
    "a": {
-    "analysis_id": "AN-0AECDEBDE7",
+    "analysis_id": "AN-B11820AC72",
     "title": "Bonus: rename price_usd, Frontend and Checkout updated in the same change",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:18.008111",
+    "created_at": "2026-12-19T14:41:32.479574",
     "changed_services": [
      "Checkout Service",
      "Frontend",
@@ -15906,13 +16202,13 @@
     "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. No consumer of the changed element was found."
    },
    "b": {
-    "analysis_id": "AN-75B632D552",
+    "analysis_id": "AN-AF9652FBD6",
     "title": "Scenario 2: add optional Product.discount_percent (field 7)",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:14.997080",
+    "created_at": "2026-12-19T14:41:29.436950",
     "changed_services": [
      "Product Catalog Service"
     ],
@@ -16026,15 +16322,15 @@
     }
    ]
   },
-  "AN-0AECDEBDE7|AN-8A39C2F15D": {
+  "AN-B11820AC72|AN-27DCC90F1F": {
    "a": {
-    "analysis_id": "AN-0AECDEBDE7",
+    "analysis_id": "AN-B11820AC72",
     "title": "Bonus: rename price_usd, Frontend and Checkout updated in the same change",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:18.008111",
+    "created_at": "2026-12-19T14:41:32.479574",
     "changed_services": [
      "Checkout Service",
      "Frontend",
@@ -16048,13 +16344,13 @@
     "headline": "Field Product.price_usd was renamed to price (field number 5 kept). The wire format stays the same, but code generated from the new proto no longer has the old accessor. No consumer of the changed element was found."
    },
    "b": {
-    "analysis_id": "AN-8A39C2F15D",
+    "analysis_id": "AN-27DCC90F1F",
     "title": "Scenario 3: remove the CartService.EmptyCart rpc",
     "project": "Online Boutique (Google, open source)",
     "project_id": 1,
     "status": "completed",
     "mode": "branches",
-    "created_at": "2026-12-19T07:18:16.509797",
+    "created_at": "2026-12-19T14:41:30.956638",
     "changed_services": [
      "Cart Service"
     ],
