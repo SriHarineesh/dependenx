@@ -56,8 +56,12 @@ def recommend_tests(changes: list[ContractChange], impact: ImpactResult, service
                     f"{name(s)} reads '{c.field}'{f' at {loc}' if loc else ''}. A consumer-driven contract test (e.g. Pact) pins the fields it relies on.", c.id)
                 add(f"Integration test: {name(s)} → {p} {ch}", "integration", s, "high",
                     f"Runs {name(s)}'s real request flow against the changed {p} build to catch the failure before merge.", c.id)
-                add(f"Unit test: {name(s)} response parser handles '{c.new or c.field}'", "unit", s, "high",
-                    f"Feed {name(s)}'s parsing code{f' ({loc})' if loc else ''} a payload in the new shape and assert it still finds the value.", c.id)
+                if c.kind.endswith("proto_field") or c.kind == "changed_proto_field_number":
+                    add(f"Unit test: {name(s)} reads '{c.new or c.field}' from {c.channel[1] if c.channel else 'the message'}", "unit", s, "high",
+                        f"Build {name(s)} against code generated from the new proto and test the code that uses the field{f' ({loc})' if loc else ''}.", c.id)
+                else:
+                    add(f"Unit test: {name(s)} response parser handles '{c.new or c.field}'", "unit", s, "high",
+                        f"Feed {name(s)}'s parsing code{f' ({loc})' if loc else ''} a payload in the new shape and assert it still finds the value.", c.id)
             for s in possible:
                 add(f"Integration test: {name(s)} → {p} {ch}", "integration", s, "medium",
                     f"{name(s)} calls the changed operation but no reference to '{c.field}' was found. A quick integration run confirms it is unaffected.", c.id)

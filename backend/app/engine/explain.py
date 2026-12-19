@@ -91,7 +91,13 @@ def explain_report(report: dict[str, Any]) -> dict[str, Any]:
 
     failures = []
     for r in confirmed:
-        if "column" in r["reason"] or "table" in r["reason"]:
+        if "gRPC code" in r["reason"]:
+            failures.append(f"{r['name']} may stop compiling once its gRPC code is regenerated from the new proto, so it cannot be released until it is updated.")
+        elif "UNIMPLEMENTED" in r["reason"]:
+            failures.append(f"{r['name']}'s call may fail at runtime with an UNIMPLEMENTED error.")
+        elif "default (empty or zero)" in r["reason"]:
+            failures.append(f"{r['name']} may silently read an empty or zero value instead of the real one.")
+        elif "column" in r["reason"] or "table" in r["reason"]:
             failures.append(f"{r['name']}'s query may raise an 'undefined column' error, so its feature stops working.")
         else:
             failures.append(f"{r['name']} may get an empty or missing value (for example a KeyError) when it reads the changed response.")
