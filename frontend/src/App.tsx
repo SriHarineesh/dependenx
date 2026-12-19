@@ -12,6 +12,7 @@ const AnalysisResult = lazy(() => import("./pages/AnalysisResult"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 const History = lazy(() => import("./pages/History"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Login = lazy(() => import("./pages/Login"));
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
       }>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/projects" element={<Projects />} />

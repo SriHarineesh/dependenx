@@ -44,6 +44,10 @@
 
 `api/blueprint.py` adds the names from the project blueprint on top of the same runner: `POST /api/repositories/upload` (a ZIP makes a project; a `.diff` starts an analysis on an existing project), `POST /api/analysis/start`, `GET /api/analysis/{id}`, `/api/dependencies/{id}`, `/api/impact/{id}`, `/api/reports/{id}`, `/api/history` and `/api/history/compare?a=&b=`.
 
+## Sign-in
+
+`api/auth.py` and `services/auth.py`: Google Identity Services gives the browser an ID token; the server checks it with Google's tokeninfo endpoint (audience = `GOOGLE_CLIENT_ID`, issuer, expiry, verified email), upserts a `User` and sets an HMAC-signed HttpOnly cookie. The signing key is `SECRET_KEY` or a random key stored once in `app_settings`. An optional middleware (`DEPENDENX_REQUIRE_LOGIN`) returns 401 for API routes without a session.
+
 ## Data model
 
 `Project` (source type, repo path, GitHub repo, architecture graph JSON) → `ServiceRecord`, `DependencyRecord` (rescanned on upload) → `Analysis` (id `AN-XXXXXXXXXX`, status, steps JSON, risk, summary, report JSON, graph JSON). Tables are created on start (`create_all`); `SCHEMA_VERSION` guards report shape.
@@ -60,5 +64,5 @@ Graph encoding: by default node colour by risk (high red, medium orange, low gre
 - Uploaded `.git`: config overwritten with a minimal safe one, hooks and `info/attributes` deleted before any git command.
 - Git commands: `core.hooksPath=/dev/null`, `core.fsmonitor=false`, `protocol.file.allow=never`, `diff.external=` and no system/global config.
 - Nothing from an analyzed repository is imported or executed; Python is parsed with `ast`, SQL is read as text.
-- The Gemini key, like the GitHub token, stays in server settings.
+- The Gemini key, like the GitHub token, stays in server settings. Session cookies are HttpOnly, SameSite=Lax and Secure behind HTTPS; no Google client secret is used.
 - GitHub token lives in server settings only; the API reports whether one is configured, never its value.

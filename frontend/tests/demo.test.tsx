@@ -1,6 +1,7 @@
 /** The static live-demo build: same UI, replaying recorded engine results with no backend. */
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { AuthProvider } from "../src/lib/auth";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import App from "@/App";
 import { demoApi } from "@/demo/demoApi";
@@ -9,7 +10,9 @@ import { api, installApi } from "@/lib/api";
 const at = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </MemoryRouter>,
   );
 
@@ -81,6 +84,13 @@ describe("live demo build (recorded results)", () => {
     expect(screen.getByText("Affected services")).toBeTruthy();
     expect(screen.getByText("Dependency overview")).toBeTruthy();
     expect(await screen.findByText("Recent analyses")).toBeTruthy();
+    cleanup();
+  });
+  it("shows the sign-in page with a guest option when Google is off", async () => {
+    at("/login");
+    expect(await screen.findByText("Continue to DependenX")).toBeTruthy();
+    expect(screen.getByText(/Google sign-in works on the live site|isn.t set up on this server yet/)).toBeTruthy();
+    expect(screen.getByText(/Continue without an account/)).toBeTruthy();
     cleanup();
   });
 });

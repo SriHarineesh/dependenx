@@ -91,6 +91,12 @@ const local = async (): Promise<never> => {
 
 export const demoApi: Api = {
   health: async () => R.health,
+  authConfig: async () => ({ google_client_id: "", google_enabled: false, require_login: false }),
+  me: async () => ({ user: null }),
+  googleLogin: async () => {
+    throw new ApiError(400, "Google sign-in works on the live site, not in this recorded demo.");
+  },
+  logout: async () => undefined,
   dashboard: async () => (await wait(), clone(R.dashboard)),
   projects: async () => (await wait(), clone(R.projects)),
   project: async (id) => {

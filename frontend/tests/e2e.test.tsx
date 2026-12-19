@@ -6,6 +6,7 @@
  */
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { AuthProvider } from "../src/lib/auth";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import App from "@/App";
 
@@ -32,7 +33,9 @@ vi.spyOn(console, "error").mockImplementation((...a) => {
 function at(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </MemoryRouter>,
   );
 }
@@ -102,5 +105,11 @@ describe.runIf(!!API)("DependenX UI against the live API", () => {
 
   it("logged no React errors", () => {
     expect(errors).toEqual([]);
+  });
+  it("sign-in page loads the server's Google sign-in setting", async (ctx) => {
+    if (!up) ctx.skip();
+    at("/login");
+    expect(await screen.findByText("Continue to DependenX")).toBeTruthy();
+    await screen.findByText(/isn't set up on this server yet|One click with your Google account/);
   });
 });

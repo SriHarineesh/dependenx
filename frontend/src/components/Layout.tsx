@@ -1,7 +1,8 @@
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, LogOut, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { api, IS_DEMO } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { Logo } from "./common";
 
@@ -17,6 +18,7 @@ export function Layout() {
   const [online, setOnline] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   const loc = useLocation();
+  const { config, user, ready, signOut } = useAuth();
 
   useEffect(() => {
     let alive = true;
@@ -32,6 +34,8 @@ export function Layout() {
     setOpen(false);
     window.scrollTo({ top: 0 });
   }, [loc.pathname]);
+
+  if (ready && config?.require_login && !user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
 
   return (
     <div className="min-h-screen">
@@ -64,6 +68,27 @@ export function Layout() {
               className="hidden items-center gap-1 rounded-full border-[1.5px] border-ink bg-lime px-3.5 py-1.5 text-[13px] font-semibold shadow-[2px_2px_0_var(--color-ink)] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] sm:flex">
               New analysis <ArrowUpRight className="size-3.5" />
             </Link>
+            {user ? (
+              <div className="flex items-center gap-2">
+                <Link to="/login?stay=1" title={user.email} className="flex items-center gap-2 rounded-full border border-line-strong bg-panel py-0.5 pl-0.5 pr-3 text-[13px] transition-colors hover:border-ink">
+                  {user.picture ? (
+                    <img src={user.picture} alt="" referrerPolicy="no-referrer" className="size-7 rounded-full border border-ink" />
+                  ) : (
+                    <span className="grid size-7 place-items-center rounded-full border border-ink bg-lime font-display">{user.name.slice(0, 1)}</span>
+                  )}
+                  <span className="hidden max-w-[120px] truncate lg:inline">{user.name.split(" ")[0]}</span>
+                </Link>
+                <button onClick={() => signOut()} className="text-muted transition-colors hover:text-direct" aria-label="Sign out" title="Sign out">
+                  <LogOut className="size-4" />
+                </button>
+              </div>
+            ) : (
+              config?.google_enabled && (
+                <Link to={`/login?next=${encodeURIComponent(loc.pathname)}`} className="marker px-1 text-[13px] font-medium">
+                  Sign in
+                </Link>
+              )
+            )}
             <button className="md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu">
               {open ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>

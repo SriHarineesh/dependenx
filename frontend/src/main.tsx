@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { installApi, IS_DEMO } from "./lib/api";
+import { AuthProvider } from "./lib/auth";
 
 const Router = IS_DEMO ? MemoryRouter : BrowserRouter;
 async function boot() {
@@ -12,7 +13,9 @@ async function boot() {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <Router>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </Router>
     </StrictMode>,
   );

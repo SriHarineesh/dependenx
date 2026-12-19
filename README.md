@@ -113,10 +113,27 @@ Indirect impact (a value passed on through a second service) is still supported 
 | Storage | SQLite by default, PostgreSQL via `DEPENDENX_DATABASE_URL` |
 | Security | Safe ZIP/TAR extraction (no absolute paths or `..`, only regular files written, size and file limits), uploaded `.git` sanitized (hooks removed, config replaced), git run with hooks and external tools disabled, nothing from a repo is executed, GitHub token stays on the server |
 
+## Deploy (Railway, free plan)
+
+The repo has a `Dockerfile` and `railway.json`, so Railway builds one service that serves the UI and the API on one link.
+
+1. On railway.com: **New project → Deploy from GitHub repo → dependenx**.
+2. In the same project: **New → Database → PostgreSQL**.
+3. On the dependenx service, **Variables**: `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`, and `GOOGLE_CLIENT_ID` = your OAuth client ID (optional, see below). Optional: `GEMINI_API_KEY`, `DEPENDENX_REQUIRE_LOGIN=true`.
+4. **Settings → Networking → Generate domain**. Open `https://<your-app>.up.railway.app`.
+
+Uploaded ZIP repos live on the container disk and are lost on redeploy; analyses, reports and users are in Postgres and stay.
+
+## Google sign-in
+
+The sign-in page is `/login`. The browser gets a Google ID token from Google Identity Services and posts it to `POST /api/auth/google`; the server checks it with Google (audience, issuer, expiry, verified email) and sets a signed HttpOnly cookie (`dx_session`, 7 days). No client secret is used and nothing secret reaches the browser. `GET /api/auth/me` returns the user, `POST /api/auth/logout` signs out. With `DEPENDENX_REQUIRE_LOGIN=true` every API route except health and sign-in needs a session.
+
+To turn it on, in Google Cloud console: create a project → **Google Auth Platform → Branding** (app name DependenX, your email) → **Audience**: External, then **Publish app** so any Google account can sign in → **Clients → Create client**: Web application, *Authorized JavaScript origins* `https://<your-app>.up.railway.app` and `http://localhost:8000`. Copy the client ID into `GOOGLE_CLIENT_ID`.
+
 ## Tests
 
 ```bash
-cd backend && pytest                    # 43 tests
+cd backend && pytest                    # 47 tests
 cd frontend && npm test                 # unit tests; the UI end-to-end tests run when the API is up:
 VITE_API_URL=http://127.0.0.1:8000 npm test
 ```
@@ -136,6 +153,9 @@ See `.env.example`. All optional:
 | `DEPENDENX_SEED_SAMPLE` | `true` | create the ShopLite sample on start |
 | `DEPENDENX_RISK_WEIGHTS` | empty | path to a JSON file overriding risk weights |
 | `DEPENDENX_STATIC_DIR` | `frontend/dist` | built UI to serve |
+| `DEPENDENX_GOOGLE_CLIENT_ID` (or `GOOGLE_CLIENT_ID`) | empty | turns on Google sign-in; the client ID is public, no secret needed |
+| `DEPENDENX_REQUIRE_LOGIN` | `false` | `true` makes sign-in required for the app |
+| `DEPENDENX_SECRET_KEY` (or `SECRET_KEY`) | generated | signs session cookies; empty = a random key kept in the database |
 | `DEPENDENX_GEMINI_API_KEY` (or `GEMINI_API_KEY`) | empty | optional AI wording; server-side only. Empty = rule-based explanations |
 | `DEPENDENX_FRONTEND_URL` (or `FRONTEND_URL`) | empty | added to the allowed CORS origins |
 | `VITE_API_BASE_URL` (or `VITE_API_URL`) | empty | frontend only, when the UI is hosted apart from the API |
@@ -167,6 +187,8 @@ Dockerfile, docker-compose.yml, .env.example, start.sh, start.bat
 ## API
 
 `GET /api/health` · `GET /api/dashboard` · `POST/GET /api/projects` · `GET/DELETE /api/projects/{id}` · `POST /api/projects/{id}/upload` · `POST /api/projects/{id}/rescan` · `POST /api/projects/{id}/analyze` · `GET /api/analyses/{id}` · `GET /api/analyses/{id}/report[?format=pdf|json]` · `GET /api/analyses/{id}/graph` · `GET /api/samples` · `GET /api/samples/diff?branch=` · `GET /api/github/status`.
+
+Sign-in: `GET /api/auth/config` · `POST /api/auth/google` · `GET /api/auth/me` · `POST /api/auth/logout`.
 
 Blueprint endpoints: `POST /api/repositories/upload` (ZIP or diff) · `POST /api/analysis/start` · `GET /api/analysis/{id}` · `GET /api/dependencies/{id}` · `GET /api/impact/{id}` · `GET /api/reports/{id}` · `GET /api/history` · `GET /api/history/compare?a=&b=`. Interactive docs at `/docs`.
 

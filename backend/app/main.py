@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import analyses, blueprint, misc, projects
+from .api import analyses, auth, blueprint, misc, projects
 from .config import BACKEND_DIR, get_settings
 from .db import SessionLocal, init_db
 
@@ -22,7 +22,18 @@ log = logging.getLogger("dependenx")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()
+    # A hosted database can still be starting when the app boots, so retry for about 30 seconds.
+    import time
+
+    for attempt in range(10):
+        try:
+            init_db()
+            break
+        except Exception:  # noqa: BLE001
+            if attempt == 9:
+                raise
+            log.warning("Database not ready yet, retrying (%d/10)", attempt + 1)
+            time.sleep(3)
     if settings.seed_sample:
         from .services.projects import ensure_sample_project
 
@@ -39,7 +50,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="DependenX API",
-    version="1.0.0",
+    version="2.1.0",
     description="Intelligent Microservice Change Impact Analyzer. Know what your code change can break, before you merge.",
     lifespan=lifespan,
 )
@@ -53,6 +64,27 @@ async def unhandled(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
+# With DEPENDENX_REQUIRE_LOGIN=true every API route except health and sign-in needs a session.
+OPEN_PATHS = ("/api/health", "/api/auth/")
+
+
+@app.middleware("http")
+async def login_gate(request: Request, call_next):
+    path = request.url.path
+    if settings.require_login and path.startswith("/api/") and not path.startswith(OPEN_PATHS) and request.method != "OPTIONS":
+        from .services.auth import COOKIE, read_session
+
+        db = SessionLocal()
+        try:
+            user = read_session(db, request.cookies.get(COOKIE))
+        finally:
+            db.close()
+        if user is None:
+            return JSONResponse(status_code=401, content={"detail": "Sign in with Google to use DependenX."})
+    return await call_next(request)
+
+
+app.include_router(auth.router)
 app.include_router(misc.router)
 app.include_router(projects.router)
 app.include_router(analyses.router)

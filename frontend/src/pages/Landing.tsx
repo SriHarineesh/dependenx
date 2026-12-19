@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Bot, Database, FileSearch, GitBranch, History, Network, Radar, ScrollText, ShieldCheck, Sigma, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/auth";
 import { Link, useNavigate } from "react-router-dom";
 import { Logo, Scribble, useReveal } from "@/components/common";
 import { DemoStrip } from "@/components/Layout";
@@ -89,6 +90,7 @@ export default function Landing() {
           <a href="#features" className="marker hidden px-1 text-muted hover:text-fg lg:inline">Features</a>
           <a href="#how" className="marker hidden px-1 text-muted hover:text-fg sm:inline">How it works</a>
           <a href="#stack" className="marker hidden px-1 text-muted hover:text-fg lg:inline">Tech stack</a>
+          <SignInLink />
           <Link to="/dashboard" className="flex items-center gap-1 rounded-full border-[1.5px] border-ink px-4 py-1.5 font-medium transition-colors hover:bg-ink hover:text-bg">
             Open app <ArrowUpRight className="size-3.5" />
           </Link>
@@ -343,5 +345,15 @@ export default function Landing() {
         <Link to="/dashboard" className="marker px-1 font-medium">Open the app →</Link>
       </footer>
     </div>
+  );
+}
+
+function SignInLink() {
+  const { config, user } = useAuth();
+  if (!config?.google_enabled) return null;
+  return user ? (
+    <Link to="/login?stay=1" className="marker hidden px-1 text-muted hover:text-fg sm:inline">{user.name.split(" ")[0]}</Link>
+  ) : (
+    <Link to="/login" className="marker px-1 font-medium">Sign in</Link>
   );
 }

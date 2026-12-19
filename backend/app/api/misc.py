@@ -22,7 +22,7 @@ def health(db: Session = Depends(get_db)):
     db.execute(select(1))
     s = get_settings()
     return {"status": "ok", "database": s.db_url.split(":", 1)[0], "github_token_configured": bool(s.github_token),
-            "ai": "gemini" if s.gemini_api_key else "rule-based", "version": "2.0.0"}
+            "ai": "gemini" if s.gemini_api_key else "rule-based", "google_sign_in": bool(s.google_client_id), "version": "2.1.0"}
 
 
 @router.get("/api/dashboard")

@@ -1,4 +1,4 @@
-import type { Analysis, Comparison, Dashboard, GraphData, HistoryRow, Project, ProjectDetail, Report, Scenario } from "./types";
+import type { Analysis, AuthConfig, AuthUser, Comparison, Dashboard, GraphData, HistoryRow, Project, ProjectDetail, Report, Scenario } from "./types";
 
 /** VITE_API_BASE_URL (the blueprint's name) or VITE_API_URL; empty means same origin (the Vite proxy in dev). */
 const BASE = ((import.meta.env.VITE_API_BASE_URL ?? import.meta.env.VITE_API_URL) as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -72,6 +72,11 @@ const realApi = {
   },
   history: () => request<{ analyses: HistoryRow[] }>("/api/history"),
   compare: (a: string, b: string) => request<Comparison>(`/api/history/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`),
+  authConfig: () => request<AuthConfig>("/api/auth/config"),
+  me: () => request<{ user: AuthUser | null }>("/api/auth/me", { credentials: "include" }),
+  /** Sends the Google ID token from Google Identity Services; the server sets an HttpOnly session cookie. */
+  googleLogin: (credential: string) => request<{ user: AuthUser }>("/api/auth/google", { ...json({ credential }), credentials: "include" }),
+  logout: () => request<void>("/api/auth/logout", { method: "POST", credentials: "include" }),
   reportUrl: (id: string, format: "pdf" | "json") => `${BASE}/api/analyses/${id}/report?format=${format}${format === "json" ? "&download=true" : ""}`,
 };
 

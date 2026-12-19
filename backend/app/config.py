@@ -26,6 +26,12 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""  # optional; also read from GEMINI_API_KEY. Server-side only.
     gemini_model: str = "gemini-2.5-flash"
     frontend_url: str = ""  # also read from FRONTEND_URL; added to the allowed CORS origins
+    # Google sign-in. The client ID is public (it is in every Google sign-in button); no client secret is used.
+    google_client_id: str = ""  # also read from GOOGLE_CLIENT_ID
+    # Signs session cookies. Empty -> a random key is generated once and stored in the database.
+    secret_key: str = ""  # also read from SECRET_KEY. Server-side only.
+    require_login: bool = False  # true -> every /api route except health and auth needs a signed-in user
+    session_days: int = 7
 
     @property
     def db_url(self) -> str:
@@ -63,6 +69,11 @@ def get_settings() -> Settings:
         s.database_url = "postgresql+psycopg://" + s.database_url[len("postgres://"):]
     elif s.database_url.startswith("postgresql://"):
         s.database_url = "postgresql+psycopg://" + s.database_url[len("postgresql://"):]
+    if not s.google_client_id and os.getenv("GOOGLE_CLIENT_ID"):
+        s.google_client_id = os.environ["GOOGLE_CLIENT_ID"]
+    if not s.secret_key and os.getenv("SECRET_KEY"):
+        s.secret_key = os.environ["SECRET_KEY"]
+    s.google_client_id = s.google_client_id.strip()
     if not s.frontend_url and os.getenv("FRONTEND_URL"):
         s.frontend_url = os.environ["FRONTEND_URL"]
     if s.frontend_url and s.frontend_url not in s.cors_origins:

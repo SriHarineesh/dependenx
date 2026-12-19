@@ -317,3 +317,16 @@ export interface Comparison {
   services: { name: string; a: string; b: string; changed: boolean }[];
   factors: { factor: string; a: number; b: number }[];
 }
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  name: string;
+  picture: string;
+}
+
+export interface AuthConfig {
+  google_client_id: string;
+  google_enabled: boolean;
+  require_login: boolean;
+}
