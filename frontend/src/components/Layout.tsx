@@ -115,7 +115,7 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-6 text-xs text-muted">
-        <span className="font-mono">DependenX · change impact analysis for microservices · v2.0</span>
+        <span className="font-mono">DependenX · change impact analysis for microservices · v2.1 · <Link to="/privacy" className="hover:text-fg">privacy</Link> · <Link to="/terms" className="hover:text-fg">terms</Link></span>
         <span className="font-hand text-lg text-fg/70">results are evidence, not guarantees ✎</span>
       </footer>
     </div>

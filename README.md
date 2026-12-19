@@ -119,7 +119,7 @@ The repo has a `Dockerfile` and `railway.json`, so Railway builds one service th
 
 1. On railway.com: **New project → Deploy from GitHub repo → dependenx**.
 2. In the same project: **New → Database → PostgreSQL**.
-3. On the dependenx service, **Variables**: `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`, and `GOOGLE_CLIENT_ID` = your OAuth client ID (optional, see below). Optional: `GEMINI_API_KEY`, `DEPENDENX_REQUIRE_LOGIN=true`.
+3. On the dependenx service, **Variables**: `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`, and `GOOGLE_CLIENT_ID` = your OAuth client ID (optional, see below; the live client is in the Google Cloud project "dependenx"). Optional: `GEMINI_API_KEY`, `DEPENDENX_REQUIRE_LOGIN=true`.
 4. **Settings → Networking → Generate domain**. Open `https://<your-app>.up.railway.app`.
 
 Uploaded ZIP repos live on the container disk and are lost on redeploy; analyses, reports and users are in Postgres and stay.
@@ -128,7 +128,7 @@ Uploaded ZIP repos live on the container disk and are lost on redeploy; analyses
 
 The sign-in page is `/login`. The browser gets a Google ID token from Google Identity Services and posts it to `POST /api/auth/google`; the server checks it with Google (audience, issuer, expiry, verified email) and sets a signed HttpOnly cookie (`dx_session`, 7 days). No client secret is used and nothing secret reaches the browser. `GET /api/auth/me` returns the user, `POST /api/auth/logout` signs out. With `DEPENDENX_REQUIRE_LOGIN=true` every API route except health and sign-in needs a session.
 
-To turn it on, in Google Cloud console: create a project → **Google Auth Platform → Branding** (app name DependenX, your email) → **Audience**: External, then **Publish app** so any Google account can sign in → **Clients → Create client**: Web application, *Authorized JavaScript origins* `https://<your-app>.up.railway.app` and `http://localhost:8000`. Copy the client ID into `GOOGLE_CLIENT_ID`.
+The sign-in page links to `/privacy` and `/terms`, which Google asks for before an app is published. To turn it on, in Google Cloud console: create a project → **Google Auth Platform → Branding** (app name DependenX, your email) → **Audience**: External, then **Publish app** so any Google account can sign in → **Clients → Create client**: Web application, *Authorized JavaScript origins* `https://<your-app>.up.railway.app` and `http://localhost:8000`. Copy the client ID into `GOOGLE_CLIENT_ID`.
 
 ## Tests
 

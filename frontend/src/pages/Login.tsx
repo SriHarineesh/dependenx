@@ -160,7 +160,7 @@ export default function Login() {
                   </div>
                 )}
                 <p className="mt-6 text-xs leading-relaxed text-subtle">
-                  By continuing you sign in with Google. You can sign out at any time from the top bar.
+                  By continuing you sign in with Google and accept the <Link to="/terms" className="underline">terms</Link> and <Link to="/privacy" className="underline">privacy policy</Link>. You can sign out at any time from the top bar.
                 </p>
               </div>
             )}
