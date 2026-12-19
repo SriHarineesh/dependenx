@@ -104,8 +104,8 @@ The engine's own tests also keep a small made-up four-service Python project (`b
 | Area | What works |
 |---|---|
 | Inputs | Branch comparison (git), pasted unified diff, GitHub PR or branches (public without token, private with a server-side token), ZIP upload (with or without `.git`), built-in sample scenarios |
-| Change detection | Files with added and removed lines, Python function signatures, SQL tables and columns (CREATE/ALTER in migrations), OpenAPI 3 (YAML/JSON): removed/added endpoints, renamed/removed/added/retyped response fields, fields made optional, request changes; event schemas; shared Python models; handler return keys; published event keys; docker-compose config |
-| Dependencies | HTTP calls found in Python code and matched to OpenAPI operations, SQL queries in Python strings and `.sql` files matched to the table's owner (`database` edges), `@subscribe`/`publish_event` events, `dependenx.yaml` manifests, docker-compose env wiring, shared model imports. Each has a type, confidence and evidence |
+| Change detection | gRPC `.proto` contracts (renamed, removed, retyped or renumbered fields, removed or changed rpcs, removed messages, added fields), files with added and removed lines, Python function signatures, SQL tables and columns (CREATE/ALTER in migrations), OpenAPI 3 (YAML/JSON): removed/added endpoints, renamed/removed/added/retyped response fields, fields made optional, request changes; event schemas; shared Python models; handler return keys; published event keys; docker-compose config |
+| Dependencies | gRPC clients and servers found in Go, Node.js, C#, Java and Python code, Kubernetes `*_ADDR` service addresses, HTTP calls found in Python code and matched to OpenAPI operations, SQL queries in Python strings and `.sql` files matched to the table's owner (`database` edges), `@subscribe`/`publish_event` events, `dependenx.yaml` manifests, docker-compose env wiring, shared model imports. Each has a type, confidence and evidence |
 | Impact | Changed / direct / indirect / potential / unaffected, plus a finding per service (confirmed / possible / compatible / none) and a per-service risk, with reasons, field-level propagation across hops, cycle protection |
 | Risk | 0 to 100: breaking API change (30), affected dependents (20), schema incompatibility (20), critical service dependency (15), missing tests (15). LOW 0 to 29, MEDIUM 30 to 59, HIGH 60 to 100. Weights configurable. Not a probability |
 | Output | Overview, change workspace, dependency graph, impact table, AI explanation and recommendations, risk, evidence; PDF and JSON export; history with side-by-side compare |
@@ -174,7 +174,7 @@ owner: team-checkout
 depends_on: [user-service, inventory-service]
 ```
 
-Python services are read with the AST; other languages fall back to contracts, manifests and compose. See `docs/KNOWN_LIMITATIONS.md`.
+Python services are read with the AST. Go, Node.js, C# and Java are read as text for gRPC clients, servers and field accessors; services can also be found as `src/<name>/` folders with a Dockerfile. See `docs/KNOWN_LIMITATIONS.md`.
 
 ## Project layout
 

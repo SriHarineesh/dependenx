@@ -144,7 +144,7 @@ def corrective_actions(changes: list[ContractChange], impact: ImpactResult, serv
             msg = c.channel[1] if c.channel else ""
             out.append({"change_id": c.id, "action": f"Add '{c.new}' as a new field number and keep '{c.previous}' (marked deprecated) until consumers regenerate and switch.",
                         "why": "Consumers' generated code still uses the old accessor.",
-                        "code": f"message {msg} {{\n  // ...\n  Money {c.previous} = 5 [deprecated = true];\n  Money {c.new} = 7;\n}}"})
+                        "code": _proto_alias(c, msg)})
         if c.kind in ("removed_proto_field", "removed_rpc", "removed_proto_message", "removed_grpc_service"):
             out.append({"change_id": c.id, "action": f"Deprecate {c.element} first (and add `reserved` for the field number) instead of removing it now.",
                         "why": "Services listed below still use it.", "code": None})
@@ -179,6 +179,13 @@ def corrective_actions(changes: list[ContractChange], impact: ImpactResult, serv
             seen.add(a["action"])
             unique.append(a)
     return unique
+
+
+def _proto_alias(c: ContractChange, msg: str) -> str:
+    before = next((e.snippet for e in c.evidence if e.side == "before"), f"{c.previous} = N;")
+    kept = before.rstrip(";").strip() + " [deprecated = true];"
+    ftype = before.split()[0] if len(before.split()) > 3 else "<type>"
+    return f"message {msg} {{\n  {kept}\n  {ftype} {c.new} = <next free number>;\n}}"
 
 
 def grouped(recs: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
