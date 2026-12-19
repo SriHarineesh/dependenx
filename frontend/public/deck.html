@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DependenX · pitch deck</title>
+<link rel="icon" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{--paper:#efe9dd;--ink:#17150f;--brand:#2b45f5;--direct:#e2412a;--indirect:#d98a06;--potential:#8a4fd8;--ok:#17875a;--lime:#d4f25a;--muted:#5e584c;--card:#fbf8f2;--line:#d5ccba;
+--serif:"Fraunces",Georgia,serif;--sans:"Manrope",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0d0c09;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink)}
+.stage{position:fixed;inset:0;display:grid;place-items:center}
+.slide{position:absolute;width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:var(--paper);padding:5.2% 6% 4%;
+  opacity:0;pointer-events:none;transform:translateY(24px) scale(.985);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1);overflow:hidden;
+  font-size:min(1.6vw,2.85vh);container-type:size}
+.slide.dark{background:var(--ink);color:#fff}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.slide.gone{transform:translateY(-24px) scale(.985)}
+.slide::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:3.2em 3.2em;opacity:.35;pointer-events:none}
+.slide.dark::before{opacity:.06}
+.slide>*{position:relative}
+/* staggered entrance */
+.in{opacity:0;transform:translateY(18px)}
+.on .in{animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d,0) * 110ms + 150ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+.kicker{font-family:var(--mono);font-size:.62em;letter-spacing:.18em;color:var(--brand);font-weight:600;text-transform:uppercase}
+.dark .kicker{color:var(--lime)}
+h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.02em;line-height:1.02}
+h1{font-size:3.6em}
+h2{font-size:2.15em;margin:.25em 0 .9em}
+h1 em,h2 em{font-style:italic;font-weight:400;color:var(--direct)}
+.dark h1 em.lime{color:var(--lime)}
+p.lead{font-size:1.05em;max-width:34em;color:#d9d3c6;line-height:1.5;margin-top:1.1em}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+.foot{position:absolute;left:6%;right:6%;bottom:3.2%;display:flex;justify-content:space-between;font-family:var(--mono);font-size:.55em;color:var(--muted)}
+.dark .foot{color:#8d877a}
+/* cards with the site's offset shadow and hover lift */
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:.9em;padding:1em 1.1em;box-shadow:.22em .22em 0 var(--ink);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .35s}
+.card:hover{transform:translate(-.18em,-.22em) rotate(-.4deg);box-shadow:.5em .55em 0 var(--ink);background:#fff}
+.card.ink{background:var(--ink);color:#fff}
+.card.ink:hover{background:#221f17}
+.card.lime{background:var(--lime)}
+.grid{display:grid;gap:1.1em}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.ic{width:2.3em;height:2.3em;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;color:#fff;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.card:hover .ic{transform:rotate(-14deg) scale(1.12)}
+.ic svg{width:1.15em;height:1.15em}
+.card h3{font-family:var(--serif);font-size:1.12em;margin:.7em 0 .35em;font-weight:600}
+.card p{font-size:.78em;line-height:1.5;color:var(--muted)}
+.pill{display:inline-block;font-family:var(--mono);font-weight:600;font-size:.62em;padding:.25em .8em;border-radius:99px;color:#fff;background:var(--direct)}
+.pill.ok{background:var(--ok)}
+.url{display:inline-flex;align-items:center;gap:.6em;margin-top:1.6em;background:var(--lime);color:var(--ink);font-family:var(--mono);font-weight:600;font-size:.8em;padding:.7em 1.3em;border-radius:99px;text-decoration:none;
+  transition:transform .3s,box-shadow .3s;box-shadow:0 0 0 0 rgba(212,242,90,.5)}
+.url:hover{transform:translateY(-3px);box-shadow:0 .5em 1.5em -.3em rgba(212,242,90,.6)}
+.url span{transition:transform .3s}.url:hover span{transform:translateX(4px)}
+/* code block */
+pre{font-family:var(--mono);font-size:.85em;line-height:1.7;background:var(--ink);color:#f3eee4;border-radius:.8em;padding:1.1em 1.3em;border:1.5px solid var(--ink);box-shadow:.22em .22em 0 #000}
+pre .del{color:#ff8b78}pre .add{color:var(--lime)}pre .c{color:#8d877a}
+.del-line{display:block;transition:background .3s}.del-line:hover{background:rgba(226,65,42,.18)}
+.add-line{display:block;transition:background .3s}.add-line:hover{background:rgba(212,242,90,.14)}
+/* problem list */
+.row{display:flex;gap:.9em;align-items:center;padding:.55em .6em;border-radius:.6em;transition:background .3s,transform .3s}
+.row:hover{background:rgba(23,21,15,.06);transform:translateX(6px)}
+.row .ic{flex:none;width:2em;height:2em;background:var(--ink)}
+.row.hot .ic{background:var(--direct)}
+.row span{font-size:.9em}
+/* stats */
+.stat{display:flex;align-items:center;gap:.8em;padding:.4em 0;cursor:default}
+.stat b{font-family:var(--serif);font-size:2.8em;width:1.5em;transition:color .3s,transform .35s;display:inline-block}
+.stat:hover b{color:var(--brand);transform:scale(1.08)}
+.stat span{font-size:.85em;color:var(--muted)}
+.graph{position:relative;border:1.5px solid var(--ink);border-radius:.9em;overflow:hidden;box-shadow:.22em .22em 0 var(--ink);background:#fff;transition:transform .4s,box-shadow .4s}
+.graph img{display:block;width:100%;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.graph:hover{transform:translate(-.15em,-.2em);box-shadow:.5em .55em 0 var(--ink)}
+.graph:hover img{transform:scale(1.12)}
+.graph .tag{position:absolute;right:.7em;bottom:.7em;font-family:var(--mono);font-size:.55em;background:var(--ink);color:#fff;padding:.3em .7em;border-radius:99px}
+/* result rows */
+.res{display:grid;grid-template-columns:1.2em 9em 1fr;gap:.7em;align-items:center;margin-bottom:.75em}
+.res .dot{width:.75em;height:.75em;border-radius:50%;background:var(--direct);transition:box-shadow .3s}
+.res.ok .dot{background:var(--ok)}
+.res:hover .dot{box-shadow:0 0 0 .4em rgba(226,65,42,.2)}
+.res.ok:hover .dot{box-shadow:0 0 0 .4em rgba(23,135,90,.2)}
+.res .n{font-weight:700;font-size:.9em}.res .n small{display:block;font-family:var(--mono);font-weight:500;font-size:.75em;color:var(--direct)}
+.res.ok .n small{color:var(--ok)}
+.res .ev{font-family:var(--mono);font-size:.66em;color:var(--muted)}.res .ev i{font-style:normal;color:var(--brand)}
+.score{display:grid;place-items:center;text-align:center;height:100%}
+.score b{font-family:var(--serif);font-size:4.6em;line-height:1}
+.ring{width:9em;height:9em;position:relative;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .arc{stroke:var(--direct);stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:283;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1) .4s}
+.on .ring .arc{stroke-dashoffset:calc(283 - 283 * .8)}
+.card.ink:hover .arc{stroke:var(--lime)}
+/* bar chart */
+.bars{display:flex;flex-direction:column;gap:.9em;margin-top:.4em}
+.bar{display:grid;grid-template-columns:11em 1fr 3em;align-items:center;gap:.8em;cursor:default}
+.bar label{font-size:.82em}
+.track{height:1.25em;border-radius:99px;background:#e4dccb;overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;background:var(--direct);transition:width 1.2s cubic-bezier(.2,.8,.2,1),filter .3s}
+.on .fill{width:calc(var(--v) * 1%)}
+.fill.ok{background:var(--ok)}
+.bar:hover .fill{filter:brightness(1.15) saturate(1.2)}
+.bar b{font-family:var(--mono);font-size:.85em}
+.bar .tip{grid-column:2/4;font-size:.68em;color:var(--muted);max-height:0;overflow:hidden;transition:max-height .35s}
+.bar:hover .tip{max-height:3em}
+/* factor bars */
+.fac{display:grid;grid-template-columns:12em 1fr 4em;gap:.8em;align-items:center;margin-bottom:.75em;cursor:default}
+.fac .track{height:1em}
+.fac .fill{transition-delay:calc(var(--d,0) * 120ms + .3s)}
+.fac:hover label{color:var(--direct)}
+.fac b{font-family:var(--mono);font-size:.8em}
+/* architecture */
+.arch{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.8em;align-items:stretch}
+.arrow{align-self:center;font-size:1.6em;transition:transform .4s}
+.arch:hover .arrow{transform:translateX(6px)}
+.card ul{padding-left:1.1em;font-size:.82em;line-height:1.8}
+.card .hd{display:flex;align-items:center;gap:.6em;font-family:var(--serif);font-size:1.15em;font-weight:600}
+.card .hd .ic{width:2em;height:2em}
+/* closing list */
+.kv{display:grid;grid-template-columns:7em 1fr;gap:.9em 1em;margin-top:1.6em;font-size:1.05em}
+.kv dt{font-family:var(--mono);font-size:.7em;letter-spacing:.14em;color:var(--lime);font-weight:600;align-self:center}
+.kv dd{transition:transform .3s,color .3s}.kv dd:hover{transform:translateX(8px);color:var(--lime)}
+/* nav */
+.nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:9;align-items:center}
+.nav button{all:unset;cursor:pointer;width:9px;height:9px;border-radius:99px;background:#5e584c;transition:width .3s,background .3s}
+.nav button.on{width:26px;background:var(--lime)}
+.nav button:hover{background:#d5ccba}
+.hint{position:fixed;right:16px;bottom:10px;font-family:var(--mono);font-size:11px;color:#8d877a;z-index:9}
+.prog{position:fixed;left:0;top:0;height:3px;background:var(--lime);z-index:9;transition:width .5s}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<div class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide dark">
+  <div class="kicker in" style="--d:0">VAYUTHON 2026 · Chalapathi University</div>
+  <h1 class="in" style="--d:1;margin-top:.5em">Know what <em>breaks</em><br>before you merge</h1>
+  <p class="lead in" style="--d:2">DependenX reads a code change, maps how microservices depend on each other and tells you which ones may be affected, with the file and line that proves it.</p>
+  <a class="url in" style="--d:3" href="/" target="_blank" rel="noopener">dependenx-production.up.railway.app <span>→</span></a>
+  <div class="foot"><span>DependenX</span><span>← → or click to move</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker in">01 · The problem</div>
+  <h2 class="in" style="--d:1">One renamed field, another team's <em>outage</em></h2>
+  <div class="grid g2" style="align-items:start">
+    <pre class="in" style="--d:2"><span class="c">protos/demo.proto</span>
+message Product {
+<span class="del del-line">-   Money price_usd = 5;</span><span class="add add-line">+   Money price = 5;</span>}</pre>
+    <div>
+      <div class="row in" style="--d:3"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/><path d="M3 3l18 18"/></svg></div><span>The pull request shows the diff, not who reads the field.</span></div>
+      <div class="row in" style="--d:4"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></div><span>Tests in the changed service still pass.</span></div>
+      <div class="row hot in" style="--d:5"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z"/></svg></div><span>Frontend and Checkout break later, in someone else's release.</span></div>
+    </div>
+  </div>
+  <p class="in muted" style="--d:6;margin-top:1.4em;font-style:italic">Teams need to know before merging: who uses what changed, how sure we are, how risky it is and what to test.</p>
+  <div class="foot"><span>DependenX</span><span>02</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker in">02 · What DependenX does</div>
+  <h2 class="in" style="--d:1">From a diff to a <em>decision</em> in four steps</h2>
+  <div class="grid g4">
+    <div class="card in" style="--d:2"><div class="ic" style="background:var(--brand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-10.5 6"/></svg></div><h3>Read the change</h3><p>Branches, a diff, a ZIP or a GitHub pull request. Finds contract changes in OpenAPI, events, SQL and gRPC.</p></div>
+    <div class="card in" style="--d:3"><div class="ic" style="background:var(--ok)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-2h14v2"/></svg></div><h3>Map the services</h3><p>Provider → consumer edges from gRPC clients, HTTP calls, shared tables and Kubernetes wiring.</p></div>
+    <div class="card in" style="--d:4"><div class="ic" style="background:var(--direct)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/><path d="M12 12l6-6"/></svg></div><h3>Predict the impact</h3><p>Confirmed only when a consumer's code uses what changed. A dependency alone is never a failure.</p></div>
+    <div class="card in" style="--d:5"><div class="ic" style="background:var(--indirect)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg></div><h3>Score and advise</h3><p>Risk 0–100 from five explained factors, plus the fixes and tests to run.</p></div>
+  </div>
+  <div class="foot"><span>DependenX</span><span>03</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker in">03 · Real data</div>
+  <h2 class="in" style="--d:1">Tested on Google's <em>Online Boutique</em></h2>
+  <div class="grid" style="grid-template-columns:.8fr 1.2fr;align-items:center">
+    <div>
+      <div class="stat in" style="--d:2"><b>12</b><span>services found, from real code</span></div>
+      <div class="stat in" style="--d:3"><b>5</b><span>languages: Go, C#, Node.js, Python, Java</span></div>
+      <div class="stat in" style="--d:4"><b style="color:var(--brand)">30</b><span>dependencies with file and line: 14 gRPC clients, 16 Kubernetes addresses</span></div>
+    </div>
+    <div class="graph in" style="--d:5"><img src="/deck/graph.png" alt="Dependency graph of Online Boutique from the live site"><span class="tag">hover to zoom · live site</span></div>
+  </div>
+  <div class="foot"><span>Google's open-source microservices demo · Apache 2.0 · commit a90a1c8</span><span>04</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker in">04 · Live result</div>
+  <h2 class="in" style="--d:1">Rename price_usd: two services <em>may break</em></h2>
+  <div class="grid" style="grid-template-columns:.62fr 1.38fr;align-items:stretch">
+    <div class="card ink in score" style="--d:2">
+      <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="#2e2a20"/><circle class="arc" cx="50" cy="50" r="45"/></svg><b>80</b></div>
+      <span class="pill" style="margin-top:.4em">HIGH</span>
+    </div>
+    <div class="card in" style="--d:3">
+      <div class="res"><span class="dot"></span><div class="n">Frontend<small>confirmed</small></div><div class="ev">src/frontend/handlers.go:84<br><i>p.GetPriceUsd()</i></div></div>
+      <div class="res"><span class="dot"></span><div class="n">Checkout Service<small>confirmed</small></div><div class="ev">src/checkoutservice/main.go:355<br><i>product.GetPriceUsd()</i></div></div>
+      <div class="res ok"><span class="dot"></span><div class="n">Recommendation<small>compatible</small></div><div class="ev">calls the catalog, never reads the price</div></div>
+      <p style="margin-top:.6em;color:var(--ink)">Suggested fix: add <b>price</b> as a new field number, keep <b>price_usd</b> marked deprecated, then update the two callers in the same pull request.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Real output from the live site</span><span>05</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker in">05 · Four changes, four answers</div>
+  <h2 class="in" style="--d:1">High for breaking changes, <em>low</em> for safe ones</h2>
+  <div class="bars in" style="--d:2">
+    <div class="bar"><label>Rename price_usd</label><div class="track"><div class="fill" style="--v:80"></div></div><b>80</b><div class="tip">Frontend and Checkout call GetPriceUsd().</div></div>
+    <div class="bar"><label>Remove EmptyCart rpc</label><div class="track"><div class="fill" style="--v:80"></div></div><b>80</b><div class="tip">Frontend (rpc.go:63) and Checkout (main.go:340) call it; it would fail with UNIMPLEMENTED.</div></div>
+    <div class="bar"><label>Rename + callers fixed</label><div class="track"><div class="fill ok" style="--v:10"></div></div><b>10</b><div class="tip">Same rename, callers updated in the same change: no caller of the old accessor is left.</div></div>
+    <div class="bar"><label>Add discount field</label><div class="track"><div class="fill ok" style="--v:2"></div></div><b>2</b><div class="tip">A new field number is backward compatible.</div></div>
+  </div>
+  <p class="in muted" style="--d:3;margin-top:1.3em;font-size:.8em">Hover a bar for the reason. Risk score out of 100, from the live site.</p>
+  <div class="foot"><span>DependenX</span><span>06</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker in">06 · Risk model</div>
+  <h2 class="in" style="--d:1">Five factors, every point <em>explained</em></h2>
+  <div class="grid" style="grid-template-columns:1fr 9em;align-items:center">
+    <div class="in" style="--d:2">
+      <div class="fac" style="--d:0"><label>Breaking API change</label><div class="track"><div class="fill" style="--v:100"></div></div><b>30 / 30</b></div>
+      <div class="fac" style="--d:1"><label>Affected dependents</label><div class="track"><div class="fill" style="--v:100"></div></div><b>20 / 20</b></div>
+      <div class="fac" style="--d:2"><label>Schema incompatibility</label><div class="track"><div class="fill" style="--v:0"></div></div><b>0 / 20</b></div>
+      <div class="fac" style="--d:3"><label>Critical service dependency</label><div class="track"><div class="fill" style="--v:100"></div></div><b>15 / 15</b></div>
+      <div class="fac" style="--d:4"><label>Missing tests</label><div class="track"><div class="fill" style="--v:100"></div></div><b>15 / 15</b></div>
+    </div>
+    <div class="card ink in score" style="--d:3"><b style="font-size:3.4em">80</b><span class="mono" style="font-size:.6em;color:#a9a293">TOTAL · HIGH</span></div>
+  </div>
+  <p class="in muted" style="--d:4;margin-top:1em;font-size:.78em">Bands: LOW 0–29 · MEDIUM 30–59 · HIGH 60–100. It ranks how urgently a change needs review; it is not a probability of failure.</p>
+  <div class="foot"><span>Scenario 1 breakdown</span><span>07</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker in">07 · Architecture</div>
+  <h2 class="in" style="--d:1">One container, one link, <em>nothing executed</em></h2>
+  <div class="arch">
+    <div class="card in" style="--d:2"><div class="hd"><span class="ic" style="background:var(--brand)">↑</span>Inputs</div><ul><li>Two git branches</li><li>Unified diff</li><li>ZIP upload</li><li>GitHub pull request</li></ul></div>
+    <div class="arrow in" style="--d:3">→</div>
+    <div class="card lime in" style="--d:4"><div class="hd"><span class="ic" style="background:var(--ink)">⚙</span>Engine</div><ul><li>scanner · contracts · grpc</li><li>database · pyast</li><li>dependencies · impact</li><li>risk · recommend</li></ul></div>
+    <div class="arrow in" style="--d:5">→</div>
+    <div class="card in" style="--d:6"><div class="hd"><span class="ic" style="background:var(--ok)">✓</span>Outputs</div><ul><li>Impact table with evidence</li><li>Dependency graph</li><li>Risk and tests</li><li>PDF and JSON reports</li></ul></div>
+  </div>
+  <p class="in muted" style="--d:7;margin-top:1.2em;font-size:.78em">FastAPI + PostgreSQL on Railway · React, TypeScript, React Flow · Google sign-in · optional Gemini that only rewords the evidence</p>
+  <div class="foot"><span>DependenX</span><span>08</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="kicker in">08 · Why you can trust it</div>
+  <h2 class="in" style="--d:1">Every claim comes with a <em>file and a line</em></h2>
+  <div class="grid g2">
+    <div class="card in" style="--d:2"><div class="hd"><span class="ic" style="background:var(--ok)">✓</span>Never runs your code</div><p style="margin-top:.5em">Parsed or read as text; nothing is imported, built or executed.</p></div>
+    <div class="card in" style="--d:3"><div class="hd"><span class="ic" style="background:var(--brand)">⌕</span>Evidence or no claim</div><p style="margin-top:.5em">Every finding carries the file, line and snippet behind it.</p></div>
+    <div class="card in" style="--d:4"><div class="hd"><span class="ic" style="background:var(--indirect)">!</span>Honest wording</div><p style="margin-top:.5em">"May be affected", and "no detected impact" is never called safe.</p></div>
+    <div class="card in" style="--d:5"><div class="hd"><span class="ic" style="background:var(--potential)">✦</span>AI only rewords</div><p style="margin-top:.5em">The engine decides who is affected; Gemini, if used, explains it.</p></div>
+  </div>
+  <div class="foot"><span>57 backend and 18 UI tests pass</span><span>09</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide dark">
+  <div class="kicker in">Close</div>
+  <h1 class="in" style="--d:1;margin-top:.4em">Try it on real code, <em class="lime">now</em></h1>
+  <dl class="kv">
+    <dt class="in" style="--d:2">LIVE</dt><dd class="in" style="--d:2"><a href="/" target="_blank" rel="noopener" style="color:inherit">dependenx-production.up.railway.app</a></dd>
+    <dt class="in" style="--d:3">SIGN IN</dt><dd class="in" style="--d:3">Google, or continue without an account</dd>
+    <dt class="in" style="--d:4">TESTS</dt><dd class="in" style="--d:4">57 backend · 18 UI, all passing</dd>
+    <dt class="in" style="--d:5">NEXT</dt><dd class="in" style="--d:5">A GitHub App that comments the impact on every pull request</dd>
+  </dl>
+  <div class="foot"><span>It never runs your code, every claim has a file and line, and it says "may be affected", never "safe".</span><span>10</span></div>
+</section>
+
+</div>
+<nav class="nav" id="nav"></nav>
+<div class="hint">← → · F for full screen</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];const nav=document.getElementById('nav');let i=0;
+slides.forEach((_,k)=>{const b=document.createElement('button');b.setAttribute('aria-label','Slide '+(k+1));b.onclick=e=>{e.stopPropagation();go(k)};nav.appendChild(b)});
+function go(k){k=Math.max(0,Math.min(slides.length-1,k));slides.forEach((s,j)=>{s.classList.toggle('on',j===k);s.classList.toggle('gone',j<k)});
+  [...nav.children].forEach((b,j)=>b.classList.toggle('on',j===k));document.getElementById('prog').style.width=((k+1)/slides.length*100)+'%';i=k;history.replaceState(null,'','#'+(k+1))}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(i-1)}
+  if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1);if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+document.getElementById('stage').addEventListener('click',e=>{if(e.target.closest('a'))return;go(e.clientX>innerWidth/3?i+1:i-1)});
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX);addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)go(i+(d<0?1:-1));tx=null});
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+</body>
+</html>
