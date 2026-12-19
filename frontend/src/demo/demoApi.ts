@@ -145,7 +145,7 @@ export const demoApi: Api = {
     if (file.name.toLowerCase().endsWith(".zip")) return local();
     const branch = diffBranch(await file.text());
     const source = branch && R.scenario_runs[branch];
-    if (!source) throw new ApiError(400, "The live demo can only replay the four prepared ShopLite diffs. " + LOCAL_ONLY);
+    if (!source) throw new ApiError(400, "The live demo can only replay the four prepared Online Boutique diffs. " + LOCAL_ONLY);
     const a = start(source, `Uploaded diff: ${file.name}`, opts.source_service);
     return { kind: "analysis", project_id: R.project.id, analysis_id: a.id, status: a.status };
   },

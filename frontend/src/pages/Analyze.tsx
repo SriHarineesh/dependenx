@@ -16,7 +16,7 @@ type Mode = "upload" | "scenario" | "branches" | "diff" | "github" | "zip";
 
 const MODES: { key: Mode; label: string; icon: typeof GitBranch; note: string; group: "B" | "A" }[] = [
   { key: "upload", label: "Upload changes", icon: CloudUpload, note: "ZIP repository or .diff", group: "B" },
-  { key: "scenario", label: "Prepared scenarios", icon: Sparkles, note: "ShopLite sample, one click", group: "B" },
+  { key: "scenario", label: "Prepared scenarios", icon: Sparkles, note: "Online Boutique, one click", group: "B" },
   { key: "diff", label: "Paste a diff", icon: ClipboardPaste, note: "git diff output", group: "B" },
   { key: "branches", label: "Compare branches", icon: GitBranch, note: "base ← head", group: "A" },
   { key: "github", label: "GitHub repository", icon: GitPullRequest, note: "branch, commit or PR", group: "A" },
@@ -145,7 +145,7 @@ export default function Analyze() {
       {projects.error && <ErrorNote>{projects.error}</ErrorNote>}
       {projects.data?.length === 0 && (
         <ErrorNote>
-          No projects yet. <button className="underline" onClick={async () => setPid((await api.installSample()).id)}>Open the ShopLite sample</button> to try it.
+          No projects yet. <button className="underline" onClick={async () => setPid((await api.installSample()).id)}>Open Online Boutique</button> to try it.
         </ErrorNote>
       )}
       {!project && pid != null && !err && <Spinner className="size-6" />}
@@ -347,7 +347,7 @@ export default function Analyze() {
                         </div>
                       )}
                     </div>
-                    <Textarea value={diff} onChange={(e) => setDiff(e.target.value)} className="min-h-72" placeholder={"diff --git a/services/payment_service/openapi.yaml b/services/payment_service/openapi.yaml\n--- a/...\n+++ b/...\n@@ ..."} spellCheck={false} />
+                    <Textarea value={diff} onChange={(e) => setDiff(e.target.value)} className="min-h-72" placeholder={"diff --git a/protos/demo.proto b/protos/demo.proto\n--- a/...\n+++ b/...\n@@ ..."} spellCheck={false} />
                     {!project.file_count && <p className="mt-2 text-[13px] text-direct">This project has no files yet, so a diff has nothing to apply to. Upload a ZIP first.</p>}
                   </div>
                 )}

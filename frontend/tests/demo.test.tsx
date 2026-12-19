@@ -16,7 +16,7 @@ const at = (path: string) =>
     </MemoryRouter>,
   );
 
-const S1 = "Scenario 1: rename payment_status to status in Payment Service";
+const S1 = "Scenario 1: rename Product.price_usd to price in demo.proto";
 
 describe("live demo build (recorded results)", () => {
   let before: typeof api;
@@ -26,7 +26,7 @@ describe("live demo build (recorded results)", () => {
   });
   afterAll(() => installApi(before));
 
-  it("replays the payment_status rename with progress, the impact table and AI advice", async () => {
+  it("replays the price_usd rename with progress, the impact table and AI advice", async () => {
     at("/analyze");
     fireEvent.click(await screen.findByText("Prepared scenarios"));
     const card = await screen.findByText(S1);
@@ -40,9 +40,10 @@ describe("live demo build (recorded results)", () => {
     fireEvent.click(impactTab);
     const table = await screen.findByRole("table");
     const row = (name: string) => within(table).getByText(name).closest("tr")!;
-    expect(row("Notification Service").textContent).toContain("Confirmed");
-    expect(row("Order Service").textContent).toContain("Possible");
-    expect(row("User Service").textContent).toContain("No detected impact");
+    expect(row("Frontend").textContent).toContain("Confirmed");
+    expect(row("Checkout Service").textContent).toContain("Confirmed");
+    expect(row("Recommendation Service").textContent).toContain("Compatible");
+    expect(row("Cart Service").textContent).toContain("No detected impact");
 
     const aiTab = screen.getByRole("tab", { name: /AI recommendations/ });
     fireEvent.mouseDown(aiTab);
@@ -53,12 +54,12 @@ describe("live demo build (recorded results)", () => {
   });
 
   it("replays a prepared diff upload and refuses an arbitrary one with a clear message", async () => {
-    const d = (await demoApi.sampleDiff("feature/rename-customer-phone-column")).diff;
-    const out = await demoApi.uploadChange(new File([d], "phone.diff"), { project_id: 1, source_service: "user-service" });
+    const d = (await demoApi.sampleDiff("feature/remove-empty-cart")).diff;
+    const out = await demoApi.uploadChange(new File([d], "cart.diff"), { project_id: 1, source_service: "cartservice" });
     expect(out.kind).toBe("analysis");
     if (out.kind === "analysis") {
       expect(out.analysis_id).toMatch(/^AN-DEMO/);
-      expect((await demoApi.analysis(out.analysis_id)).source_service).toBe("user-service");
+      expect((await demoApi.analysis(out.analysis_id)).source_service).toBe("cartservice");
     }
     await expect(demoApi.analyze(1, { mode: "diff", diff: "diff --git a/x b/x" })).rejects.toThrow(/live demo/);
     await expect(demoApi.uploadChange(new File(["PK"], "repo.zip"), {})).rejects.toThrow(/laptop/);
@@ -71,7 +72,7 @@ describe("live demo build (recorded results)", () => {
     const fixed = rows.find((r) => r.title.startsWith("Bonus"))!;
     const cmp = await demoApi.compare(high.analysis_id, fixed.analysis_id);
     expect(cmp.risk_delta).toBeLessThan(0);
-    expect(cmp.services.find((s) => s.name === "Notification Service")).toMatchObject({ a: "confirmed", b: "changed" });
+    expect(cmp.services.find((s) => s.name === "Frontend")).toMatchObject({ a: "confirmed", b: "changed" });
     at("/history");
     expect(await screen.findByText(/on record/)).toBeTruthy();
     cleanup();

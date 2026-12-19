@@ -14,7 +14,7 @@ import { cn, timeAgo } from "@/lib/utils";
 const SOURCES = [
   { key: "empty", label: "Upload a ZIP", icon: Package, hint: "Create it, then upload a .zip of your repository." },
   { key: "github", label: "GitHub repo", icon: GitPullRequest, hint: "owner/name or a github.com URL. Public repos work without a token." },
-  { key: "sample", label: "ShopLite sample", icon: Sparkles, hint: "Five-service e-commerce demo with four change scenarios." },
+  { key: "sample", label: "Online Boutique (real code)", icon: Sparkles, hint: "Google’s open-source 11-service shop, with four change scenarios." },
 ] as const;
 
 function CreateProjectDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -122,7 +122,7 @@ export default function Projects() {
       {loading && !data && <Spinner className="size-6" />}
       {data && data.length === 0 && (
         <EmptyState title="No projects yet" action={<Button onClick={() => setOpen(true)}>Create one</Button>}>
-          Start with the ShopLite sample to see the whole flow in a minute.
+          Start with Google’s Online Boutique to see the whole flow on real code in a minute.
         </EmptyState>
       )}
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">

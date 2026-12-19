@@ -24,6 +24,20 @@ MAX_FILE_BYTES = 1_000_000
 MAX_FILES = 20_000
 OPENAPI_NAMES = ("openapi.yaml", "openapi.yml", "openapi.json", "swagger.yaml", "swagger.yml", "swagger.json")
 MANIFEST_NAMES = ("dependenx.yaml", "dependenx.yml", "service.yaml", "service.yml")
+# Source code in other languages is read as text (regular expressions, never executed).
+SOURCE_EXT = {".go": "go", ".js": "javascript", ".ts": "typescript", ".cs": "csharp", ".java": "java"}
+GENERATED = re.compile(r"(^|/)(genproto|generated)/|\.pb\.go$|_pb2(_grpc)?\.py$|\.pb\.(js|ts)$|Grpc\.java$")
+
+
+def is_generated(rel: str) -> bool:
+    return bool(GENERATED.search(rel))
+
+
+def _is_test(rel: str) -> bool:
+    lower = rel.lower()
+    base = lower.rsplit("/", 1)[-1]
+    return (base.startswith("test_") or base.endswith(("_test.py", "_test.go", ".test.js", ".test.ts", ".spec.js", ".spec.ts", "tests.cs", "test.java"))
+            or "/tests/" in "/" + lower or "/test/" in "/" + lower or base == "conftest.py")
 CRITICALITY = ("low", "medium", "high", "critical")
 
 
@@ -47,6 +61,8 @@ class RepoScan:
     json_yaml_files: list[str] = field(default_factory=list)
     python_files: list[str] = field(default_factory=list)
     sql_files: list[str] = field(default_factory=list)
+    proto_files: list[str] = field(default_factory=list)
+    k8s_files: list[str] = field(default_factory=list)
     file_count: int = 0
     warnings: list[str] = field(default_factory=list)
 
@@ -117,6 +133,11 @@ def scan_repository(root: str | Path) -> RepoScan:
         m = re.match(r"^(services|apps|microservices)/([^/]+)/.*\.py$", rel)
         if m:
             service_dirs.setdefault(f"{m.group(1)}/{m.group(2)}", {})
+    # Fallback convention: src/<name>/ (or services/<name>/) holding a Dockerfile, as in polyglot repos.
+    for rel in rels:
+        m = re.match(r"^(src|services|apps|microservices)/([^/]+)/(?:[^/]+/){0,2}Dockerfile$", rel)
+        if m and not any(d == f"{m.group(1)}/{m.group(2)}" or d.startswith(f"{m.group(1)}/{m.group(2)}/") for d in service_dirs):
+            service_dirs.setdefault(f"{m.group(1)}/{m.group(2)}", {})
 
     for d, found in sorted(service_dirs.items()):
         manifest: dict[str, Any] = {}
@@ -167,13 +188,22 @@ def scan_repository(root: str | Path) -> RepoScan:
     for rel in rels:
         lower = rel.lower()
         owner = scan.service_of(rel)
-        if lower.endswith(".py"):
-            base = lower.rsplit("/", 1)[-1]
-            is_test = base.startswith("test_") or base.endswith("_test.py") or "/tests/" in "/" + lower or base == "conftest.py"
-            if is_test:
+        ext = "." + lower.rsplit(".", 1)[-1] if "." in lower.rsplit("/", 1)[-1] else ""
+        if ext in SOURCE_EXT or lower.endswith(".py"):
+            if is_generated(rel):
+                continue
+            if _is_test(rel):
                 if owner:
                     scan.services[owner].test_files.append(rel)
                 continue
+            if ext in SOURCE_EXT:
+                if owner:
+                    scan.services[owner].source_files.append(rel)
+                continue
+        if lower.endswith(".proto"):
+            scan.proto_files.append(rel)
+            continue
+        if lower.endswith(".py"):
             scan.python_files.append(rel)
             if owner:
                 scan.services[owner].python_files.append(rel)
@@ -189,8 +219,25 @@ def scan_repository(root: str | Path) -> RepoScan:
             if base.startswith(("docker-compose", "compose")):
                 scan.compose_files.append(rel)
             elif base not in MANIFEST_NAMES and base not in OPENAPI_NAMES:
-                _maybe_event(scan, rel)
+                if lower.endswith((".yaml", ".yml")) and _is_k8s(scan, rel):
+                    scan.k8s_files.append(rel)
+                else:
+                    _maybe_event(scan, rel)
+    for svc in scan.services.values():
+        counts: dict[str, int] = {}
+        for f in svc.source_files:
+            lang = SOURCE_EXT["." + f.rsplit(".", 1)[-1].lower()]
+            counts[lang] = counts.get(lang, 0) + 1
+        if svc.python_files:
+            counts["python"] = counts.get("python", 0) + len(svc.python_files)
+        if counts:
+            svc.language = max(counts, key=lambda k: counts[k])
     return scan
+
+
+def _is_k8s(scan: RepoScan, rel: str) -> bool:
+    text = scan.read(rel)
+    return bool(re.search(r"^kind:\s*(Deployment|StatefulSet|DaemonSet|Job|CronJob)\s*$", text, re.M)) and "apiVersion:" in text
 
 
 def _maybe_event(scan: RepoScan, rel: str) -> None:

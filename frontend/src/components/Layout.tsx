@@ -125,7 +125,7 @@ export function Layout() {
 export function DemoStrip() {
   return (
     <div className="border-b-[1.5px] border-ink bg-lime px-5 py-2 text-center text-[13px]">
-      Live demo: every result here was produced by the real DependenX engine on the ShopLite sample and is replayed in your browser. Run it on your laptop to analyze your own repos.
+      Live demo: every result here was produced by the real DependenX engine on Google’s open-source Online Boutique code and is replayed in your browser. Run it on your laptop to analyze your own repos.
     </div>
   );
 }

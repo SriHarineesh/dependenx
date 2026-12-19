@@ -45,7 +45,7 @@ describe.runIf(!!API)("DependenX UI against the live API", () => {
     if (!up) ctx.skip();
     at("/");
     expect(await screen.findByText("breaks")).toBeTruthy();
-    await screen.findAllByText("Notification Service", undefined, { timeout: 8000 });
+    await screen.findAllByText("Checkout Service", undefined, { timeout: 8000 });
   });
 
   it("dashboard shows counts from the database", async (ctx) => {
@@ -55,17 +55,17 @@ describe.runIf(!!API)("DependenX UI against the live API", () => {
     expect(await screen.findByText("Recent analyses")).toBeTruthy();
   });
 
-  it("projects page lists the ShopLite sample", async (ctx) => {
+  it("projects page lists the Online Boutique sample", async (ctx) => {
     if (!up) ctx.skip();
     at("/projects");
-    expect(await screen.findByText("ShopLite e-commerce (sample)", undefined, { timeout: 8000 })).toBeTruthy();
+    expect(await screen.findByText("Online Boutique (Google, open source)", undefined, { timeout: 8000 })).toBeTruthy();
   });
 
-  it("runs the payment_status rename from the UI: HIGH, Notification confirmed, Order possible", async (ctx) => {
+  it("runs the price_usd rename from the UI: HIGH, Frontend and Checkout confirmed", async (ctx) => {
     if (!up) ctx.skip();
     at("/analyze");
     fireEvent.click(await screen.findByText("Prepared scenarios", undefined, { timeout: 8000 }));
-    const card = await screen.findByText("Scenario 1: rename payment_status to status in Payment Service", undefined, { timeout: 8000 });
+    const card = await screen.findByText("Scenario 1: rename Product.price_usd to price in demo.proto", undefined, { timeout: 8000 });
     fireEvent.click(card.closest("button")!);
     await screen.findByText("In plain words", undefined, { timeout: 15000 });
     expect(screen.getAllByText("HIGH").length).toBeGreaterThan(0);
@@ -73,19 +73,19 @@ describe.runIf(!!API)("DependenX UI against the live API", () => {
     fireEvent.mouseDown(tab);
     fireEvent.click(tab);
     const table = await screen.findByRole("table");
-    expect(within(table).getByText("Notification Service").closest("tr")!.textContent).toContain("Confirmed");
-    expect(within(table).getByText("Order Service").closest("tr")!.textContent).toContain("Possible");
+    expect(within(table).getByText("Frontend").closest("tr")!.textContent).toContain("Confirmed");
+    expect(within(table).getByText("Checkout Service").closest("tr")!.textContent).toContain("Confirmed");
     const risk = screen.getByRole("tab", { name: /^Risk$/ });
     fireEvent.mouseDown(risk);
     fireEvent.click(risk);
     expect(await screen.findByText("Where the points come from")).toBeTruthy();
   });
 
-  it("runs the database scenario and shows HIGH with the schema factor", async (ctx) => {
+  it("runs the removed rpc scenario and shows HIGH", async (ctx) => {
     if (!up) ctx.skip();
     at("/analyze");
     fireEvent.click(await screen.findByText("Prepared scenarios", undefined, { timeout: 8000 }));
-    const card = await screen.findByText("Scenario 3: rename customers.phone_number to phone (database)", undefined, { timeout: 8000 });
+    const card = await screen.findByText("Scenario 3: remove the CartService.EmptyCart rpc", undefined, { timeout: 8000 });
     fireEvent.click(card.closest("button")!);
     await screen.findByText("In plain words", undefined, { timeout: 15000 });
     expect(screen.getAllByText("HIGH").length).toBeGreaterThan(0);
@@ -100,7 +100,7 @@ describe.runIf(!!API)("DependenX UI against the live API", () => {
   it("explorer draws the architecture graph", async (ctx) => {
     if (!up) ctx.skip();
     at("/explorer");
-    await screen.findAllByText("User Service", undefined, { timeout: 8000 });
+    await screen.findAllByText("Cart Service", undefined, { timeout: 8000 });
   });
 
   it("logged no React errors", () => {

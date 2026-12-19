@@ -40,6 +40,17 @@
 6. **Risk scoring** (`risk`): `engine/risk.py` adds five factors: breaking API change (max 30), affected dependents (20), schema incompatibility (20), critical service dependency (15) and missing tests (15). LOW 0 to 29, MEDIUM 30 to 59, HIGH 60 to 100. Each factor is returned with its points, maximum and reason. It is a review-priority signal, not a probability.
 7. **Report** (`report`): `engine/recommend.py` builds unit, integration and contract tests and suggested code changes; `engine/explain.py` writes the rule-based explanation and `services/ai.py` optionally rewords it with Gemini (only the evidence is sent; the engine's findings are never changed by the AI); `engine/analyzer.py` assembles the JSON report and graph; the runner stores them and the PDF is rendered on demand with ReportLab.
 
+## gRPC and polyglot repositories
+
+`engine/grpc.py` adds gRPC support without compiling anything:
+
+- `.proto` files are parsed as text: messages with field names, types and numbers, services and rpcs. Library protos (`package grpc.*`) are skipped, and the shortest path wins when a proto is copied into several services.
+- Services are found by manifests, OpenAPI files or, in polyglot repos, a `src/<name>/` folder with a Dockerfile. Go, Node.js, C# and Java files are kept as text; generated code (`genproto/`, `*.pb.go`, `*_pb2*.py`) is ignored.
+- Who **serves** a gRPC service: `RegisterXServer`, `add_XServicer_to_server`, `X.service`, `X.XBase`, `XImplBase`. Who is a **client**: `NewXClient`, `XStub(`, `new XClient(`, `XGrpc.new…Stub`. Each client gives a `grpc` edge with the file and line.
+- Kubernetes Deployments add `config` edges from `*_ADDR` style environment variables.
+- Diff per touched proto file: renamed field (same number, new name), removed field, changed type or number, removed or changed rpc, removed message, added field or rpc. Copies of one change in several proto files are reported once.
+- Trace: a consumer is *direct, confirmed* when its code uses the generated accessor of the changed field (`GetPriceUsd()`, `.price_usd`, `priceUsd`, `getPriceUsd()`) or calls the removed rpc. A service that talks to the provider but never touches the element gets a *checked* note.
+
 ## Blueprint API
 
 `api/blueprint.py` adds the names from the project blueprint on top of the same runner: `POST /api/repositories/upload` (a ZIP makes a project; a `.diff` starts an analysis on an existing project), `POST /api/analysis/start`, `GET /api/analysis/{id}`, `/api/dependencies/{id}`, `/api/impact/{id}`, `/api/reports/{id}`, `/api/history` and `/api/history/compare?a=&b=`.

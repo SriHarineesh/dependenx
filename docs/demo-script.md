@@ -10,27 +10,24 @@ Start the app (`./start.sh` or `start.bat`) and open http://localhost:8000. The 
 
 Point at the five numbers (services, changes detected, affected services, high-risk changes, analyses run) and the dependency overview coloured by risk.
 
-## 3. Scenario 1: API field rename (90 s)
+## 3. Scenario 1: gRPC field rename in real Google code (90 s)
 
-**02 Repository** → press `rename-payment-status.diff` under the drop zone.
+"This is Google's open-source Online Boutique: 11 real services in five languages." **02 Repository** → press `rename-product-price.diff`.
 
-- Score: **HIGH, 72**.
-- **Change workspace**: the diff, the two renamed fields in Payment's OpenAPI, the changed `process_payment` signature.
-- **Impact results**: Notification Service is *confirmed* (it reads `payment["payment_status"]` at `notification_service/app/main.py:17`). Order Service is only *possible*: it calls `POST /payments` but never reads the field. "A dependency is not a failure; we only say confirmed when code reads what changed."
-- **Dependency graph**: red, orange, green by risk.
-- **AI recommendations**: keep a deprecated alias, update Notification, and the exact tests to run.
-- **Risk**: 30 breaking API + dependents + criticality + missing tests, each explained.
+- Score: **HIGH, 80**.
+- **Change workspace**: one line in `protos/demo.proto`, `Money price_usd = 5` becomes `Money price = 5`.
+- **Impact results**: Frontend is *confirmed* (`p.GetPriceUsd()` at `src/frontend/handlers.go:84`) and so is Checkout (`src/checkoutservice/main.go:355`). Recommendation Service calls the same catalog but never reads the price: *compatible*. "A dependency is not a failure; we only say confirmed when code uses what changed."
+- **Dependency graph**: red, orange, green by risk; every edge came from a client constructor or a Kubernetes address.
+- **AI recommendations**: add a new field number and deprecate the old one, update the two callers, and the tests to run.
+- **Risk**: 30 breaking API + 20 dependents + 15 criticality + 15 missing tests, each explained.
 
 ## 4. Scenario 2: safe change (20 s)
 
-Press `add-transaction-description.diff`: **LOW, 2**. Consumers are still listed, now as *compatible*.
+Press `add-product-discount.diff`: **LOW, 2**. Adding field 7 is compatible.
 
-## 5. Scenario 3: database column rename (45 s)
+## 5. Scenario 3: removed rpc (45 s)
 
-Press `rename-customer-phone-column.diff`: **HIGH, 62**.
-
-- The workspace shows the migration and the `customers` table before and after.
-- Notification Service is *confirmed* (its SQL names `phone_number`). Order Service is *possible* because it uses `SELECT *`.
+Press `remove-empty-cart.diff`: **HIGH, 80**. Frontend (`src/frontend/rpc.go:63`) and Checkout (`src/checkoutservice/main.go:340`) call `EmptyCart`; both *confirmed*.
 
 ## 6. History and compare (25 s)
 

@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 
 from .contracts import Operation, operations_for
 from .database import DbFacts, database_dependencies, scan_database
+from .grpc import GrpcFacts, grpc_dependencies, scan_grpc
 from .facts import Dependency, Evidence, channel_label, norm_path
 from .pyast import CodeFacts, ServiceCodeAnalyzer
 from .scanner import RepoScan, compose_environment
@@ -21,6 +22,7 @@ class SystemModel:
     operations: dict[str, dict[tuple, Operation]] = field(default_factory=dict)
     dependencies: list[Dependency] = field(default_factory=list)
     db: DbFacts = field(default_factory=DbFacts)
+    grpc: GrpcFacts = field(default_factory=GrpcFacts)
 
     def op(self, provider: str, method: str, path: str) -> Operation | None:
         return self.operations.get(provider, {}).get((method, norm_path(path)))
@@ -35,7 +37,8 @@ def build_model(scan: RepoScan) -> SystemModel:
         files = {f: scan.read(f) for f in svc.python_files}
         model.code[key] = analyzer.analyse(files)
     model.db = scan_database(scan)
-    model.dependencies = extract_dependencies(model) + database_dependencies(scan, model.db)
+    model.grpc = scan_grpc(scan)
+    model.dependencies = extract_dependencies(model) + database_dependencies(scan, model.db) + grpc_dependencies(scan, model.grpc)
     return model
 
 

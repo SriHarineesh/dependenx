@@ -19,8 +19,16 @@ from ..engine.sources import (
 from ..models import DependencyRecord, Project, ServiceRecord
 
 log = logging.getLogger("dependenx.projects")
-SAMPLES_DIR = BACKEND_DIR / "samples" / "shoplite"
-SAMPLE_NAME = "ShopLite e-commerce (sample)"
+SAMPLES_DIR = BACKEND_DIR / "samples" / (get_settings().sample or "online-boutique")
+
+
+def _sample_meta() -> dict:
+    import yaml
+
+    return yaml.safe_load((SAMPLES_DIR / "scenarios.yaml").read_text()).get("project") or {}
+
+
+SAMPLE_NAME = str(_sample_meta().get("name", "Sample project"))
 
 
 def project_dir(project: Project) -> Path:
@@ -97,7 +105,13 @@ def ensure_sample_project(db: Session) -> Project:
         m = _marker(existing)
         if m.exists() and m.read_text().strip() == str(_sample_version()):
             return existing
-        # The bundled sample changed: rebuild its repository (older analyses keep their stored reports).
+        # The bundled sample changed: rebuild its repository. Analyses of a different sample are removed,
+        # because their reports describe services that are no longer in the project.
+        if existing.name != SAMPLE_NAME:
+            from ..models import Analysis
+
+            for a in db.scalars(select(Analysis).where(Analysis.project_id == existing.id)).all():
+                db.delete(a)
         existing.name = SAMPLE_NAME
         existing.description = ""
     if existing is None:

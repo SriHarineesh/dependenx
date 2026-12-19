@@ -214,14 +214,14 @@ def new_workdir(root: Path, prefix: str) -> Path:
 
 # ------------------------------------------------------------------ sample project
 def create_sample_repo(samples_dir: Path, dest: Path) -> dict:
-    """Build the ShopLite git repository with one branch per demo scenario."""
+    """Build the sample git repository with one branch per demo scenario."""
     meta = yaml.safe_load((samples_dir / "scenarios.yaml").read_text())
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(samples_dir / "base", dest)
     git(dest, "init", "-q", "-b", "main")
     git(dest, "add", "-A")
-    git(dest, "commit", "-q", "-m", "ShopLite: initial services, contracts and manifests")
+    git(dest, "commit", "-q", "-m", f"{meta['project']['name']}: snapshot of the services, contracts and manifests")
     for sc in meta["scenarios"]:
         git(dest, "checkout", "-q", "-b", sc["branch"], "main")
         shutil.copytree(samples_dir / "overlays" / sc["overlay"], dest, dirs_exist_ok=True)

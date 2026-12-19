@@ -37,6 +37,8 @@ def channel_label(ch: Channel) -> str:
         return f"{ch[2]} {DISPLAY_PATHS.get(tuple(ch), ch[3])}"
     if ch and ch[0] == "event":
         return f"event {ch[1]}"
+    if ch and ch[0] == "grpc":
+        return f"gRPC {ch[1]}" + (f".{ch[2]}" if len(ch) > 2 and ch[2] else "")
     return str(ch)
 
 
@@ -66,6 +68,7 @@ class ServiceInfo:
     publishes: list[str] = field(default_factory=list)
     consumes: list[str] = field(default_factory=list)
     python_files: list[str] = field(default_factory=list)
+    source_files: list[str] = field(default_factory=list)  # non-Python code (Go, JS, C#, Java), read as text
     test_files: list[str] = field(default_factory=list)
     sql_files: list[str] = field(default_factory=list)
     db_owns: list[str] = field(default_factory=list)
@@ -93,6 +96,8 @@ class ServiceInfo:
         d = asdict(self)
         d.pop("python_files", None)
         d.pop("test_files", None)
+        d.pop("source_files", None)
+        d["source_file_count"] = len(self.source_files)
         d["python_file_count"] = len(self.python_files)
         d["test_file_count"] = len(self.test_files)
         return d

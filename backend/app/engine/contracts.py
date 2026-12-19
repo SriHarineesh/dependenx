@@ -32,6 +32,9 @@ BREAKING_KINDS = {
     "changed_model_field_type",
     # database schema (detected in database.py)
     "renamed_db_column", "removed_db_column", "changed_db_column_type", "removed_db_table",
+    # gRPC / protobuf (detected in grpc.py)
+    "renamed_proto_field", "removed_proto_field", "changed_proto_field_type", "changed_proto_field_number",
+    "removed_rpc", "changed_rpc_signature", "removed_proto_message", "removed_grpc_service",
 }
 POTENTIALLY_BREAKING = {"response_field_now_optional", "config_changed", "config_removed"}
 

@@ -1,0 +1,3 @@
+# Added by DependenX: display name and criticality (not part of the original repository).
+name: Currency Service
+criticality: high

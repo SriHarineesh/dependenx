@@ -31,4 +31,4 @@ DependenX reads a proposed change (a ZIP, a diff, two branches or a GitHub pull 
 
 ## Sample used in the demo
 
-ShopLite, a small e-commerce system with four FastAPI services (Payment, Order, Notification, User) and a shared `customers` table owned by User Service. See `docs/demo-script.md`.
+Google's open-source Online Boutique (real code, Apache 2.0): 11 gRPC microservices in Go, C#, Node.js, Python and Java, plus a load generator. See `docs/demo-script.md`.

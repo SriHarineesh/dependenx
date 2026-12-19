@@ -11,6 +11,7 @@ from .contracts import (
 )
 from .codediff import file_patch, signature_changes
 from .database import diff_database, schema_summary
+from .grpc import diff_grpc
 from .dependencies import build_model
 from .explain import explain_report
 from .facts import Evidence, channel_label
@@ -87,6 +88,9 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
     # Database schema changes (SQL migrations / schema files)
     if set(base_scan.sql_files + head_scan.sql_files) & touched:
         diff_database(base_model.db, head_model.db, col, base_scan, head_scan)
+    # gRPC / protobuf contracts
+    if set(base_scan.proto_files + head_scan.proto_files) & touched:
+        diff_grpc(base_scan, head_scan, touched, base_model.grpc, head_model.grpc, col)
     # Configuration changes (docker-compose environment)
     benv, henv = compose_environment(base_scan), compose_environment(head_scan)
     if set(base_scan.compose_files + head_scan.compose_files) & touched:
@@ -192,9 +196,10 @@ def analyze_snapshots(base_dir: str | Path, head_dir: str | Path, changed: list[
         "warnings": base_scan.warnings + head_scan.warnings + [
             f"{k}: {e}" for k, f in head_model.code.items() for e in f.parse_errors],
         "limitations": [
-            "Static analysis of Python, OpenAPI (YAML/JSON), event schema files, SQL schema/migration files, dependenx.yaml manifests and docker-compose only.",
+            "Static analysis of Python, OpenAPI (YAML/JSON), event schema files, SQL schema/migration files, gRPC .proto contracts, dependenx.yaml manifests, docker-compose and Kubernetes manifests only.",
+            "Go, Node.js, C# and Java code is searched as text for gRPC client, server and field-accessor names; it is not type-checked, so a common field name can over-match.",
             "SQL is read as text: queries built dynamically at runtime, ORMs and stored procedures are not followed.",
-            "Dynamic URLs, reflection, other languages and runtime-only relationships are not detected.",
+            "Dynamic URLs, reflection, values passed on to further services (in non-Python code) and runtime-only relationships are not detected.",
             "'No dependency found' means none was detected in supported sources, not that none exists.",
         ],
         "duration_ms": int((time.time() - t0) * 1000),

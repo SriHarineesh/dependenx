@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     max_diff_kb: int = 2048
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     seed_sample: bool = True
+    sample: str = "online-boutique"  # bundled sample in samples/<name>/ (tests use shoplite)
     log_level: str = "INFO"
     gemini_api_key: str = ""  # optional; also read from GEMINI_API_KEY. Server-side only.
     gemini_model: str = "gemini-2.5-flash"

@@ -1,6 +1,6 @@
 """Record real engine results for the static demo page (frontend/src/demo/recorded.json).
 
-Runs the four ShopLite scenarios through the real API in-process and stores every response the
+Runs the four Online Boutique scenarios through the real API in-process and stores every response the
 demo page needs, so the live page replays genuine output. Usage, from backend/:
 
     python scripts/record_demo.py

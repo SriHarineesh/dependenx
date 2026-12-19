@@ -14,6 +14,7 @@ os.environ["DEPENDENX_DATA_DIR"] = _DATA
 os.environ["DEPENDENX_DATABASE_URL"] = ""
 os.environ["DEPENDENX_GITHUB_TOKEN"] = ""
 os.environ.pop("GITHUB_TOKEN", None)
+os.environ["DEPENDENX_SAMPLE"] = "shoplite"  # the engine tests are written against ShopLite
 
 SAMPLES = BACKEND / "samples" / "shoplite"
 

@@ -11,7 +11,8 @@ from .database import DB_KINDS
 from .facts import channel_label
 from .impact import ImpactResult
 
-FIELD_KINDS = {"renamed_response_field", "removed_response_field", "changed_field_type", "response_field_now_optional"}
+FIELD_KINDS = {"renamed_response_field", "removed_response_field", "changed_field_type", "response_field_now_optional",
+               "renamed_proto_field", "removed_proto_field", "changed_proto_field_type", "changed_proto_field_number"}
 EVENT_KINDS = {"renamed_event_field", "removed_event_field", "changed_event_field_type", "removed_event"}
 MODEL_KINDS = {"removed_shared_model", "removed_model_field", "renamed_model_field", "changed_model_field_type"}
 CATEGORIES = ("unit", "integration", "contract")
@@ -64,6 +65,13 @@ def recommend_tests(changes: list[ContractChange], impact: ImpactResult, service
                 path = next(iter(impact.services[s].paths), [c.service, s])
                 add(f"End-to-end test: {' → '.join(name(x) for x in path)}", "integration", s, "medium",
                     f"{name(s)} receives data derived from '{c.field}' through another service; test the whole chain.", c.id)
+        elif c.kind in ("removed_rpc", "changed_rpc_signature", "removed_grpc_service"):
+            add(f"Provider contract test: {p} still answers {ch}", "contract", c.service, "high" if direct else "medium",
+                f"{c.description} Keep the rpc (or a deprecated stub) until every caller has moved.", c.id)
+            for s in direct:
+                loc = _first_evidence(impact, s, c.id)
+                add(f"Integration test: {name(s)} → {p} {ch}", "integration", s, "high",
+                    f"{name(s)} calls it{f' at {loc}' if loc else ''}. Run that flow against the changed {p} build.", c.id)
         elif c.kind in ("removed_endpoint", "incompatible_request"):
             add(f"Provider contract test: {p} {ch}", "contract", c.service, "high",
                 f"The change {'removes' if c.kind == 'removed_endpoint' else 'changes the request of'} {ch}; record the supported contract.", c.id)
@@ -132,6 +140,14 @@ def corrective_actions(changes: list[ContractChange], impact: ImpactResult, serv
             out.append({"change_id": c.id, "action": f"Keep '{c.previous}' as a deprecated alias next to '{c.new}' until consumers migrate.",
                         "why": "Preserves compatibility so the change can merge without breaking current consumers.",
                         "code": f'"{c.new}": value,\n"{c.previous}": value,  # deprecated alias, remove after consumers migrate'})
+        if c.kind == "renamed_proto_field":
+            msg = c.channel[1] if c.channel else ""
+            out.append({"change_id": c.id, "action": f"Add '{c.new}' as a new field number and keep '{c.previous}' (marked deprecated) until consumers regenerate and switch.",
+                        "why": "Consumers' generated code still uses the old accessor.",
+                        "code": f"message {msg} {{\n  // ...\n  Money {c.previous} = 5 [deprecated = true];\n  Money {c.new} = 7;\n}}"})
+        if c.kind in ("removed_proto_field", "removed_rpc", "removed_proto_message", "removed_grpc_service"):
+            out.append({"change_id": c.id, "action": f"Deprecate {c.element} first (and add `reserved` for the field number) instead of removing it now.",
+                        "why": "Services listed below still use it.", "code": None})
         if c.kind == "renamed_db_column":
             table = c.channel[1] if c.channel else ""
             out.append({"change_id": c.id, "action": f"Use an expand-and-contract migration: add '{c.new}', backfill it, keep '{c.previous}' until readers move, then drop it.",

@@ -9,17 +9,17 @@ import { Button } from "@/components/ui/button";
 import { api, IS_DEMO } from "@/lib/api";
 import type { GraphData } from "@/lib/types";
 
-/** The engine's real result for the payment_status → status rename, used as the hero illustration. */
+/** The engine's real result for renaming Product.price_usd in Google's Online Boutique, used as the hero illustration. */
 const DEMO_STATES: Record<string, { state: string; risk: "high" | "medium" | "low" }> = {
-  "payment-service": { state: "changed", risk: "high" },
-  "notification-service": { state: "direct", risk: "high" },
-  "order-service": { state: "potential", risk: "medium" },
+  productcatalogservice: { state: "changed", risk: "high" },
+  frontend: { state: "direct", risk: "high" },
+  checkoutservice: { state: "direct", risk: "high" },
 };
 
 const STEPS = [
   { icon: GitBranch, t: "Detect the change", d: "Upload a ZIP or a git diff, compare two branches or point at a GitHub pull request." },
-  { icon: FileSearch, t: "Read the contracts", d: "OpenAPI specs, event schemas, SQL migrations, shared models and the code that handles them." },
-  { icon: Network, t: "Build the graph", d: "HTTP calls, events, shared tables, manifests and compose wiring become one directed graph." },
+  { icon: FileSearch, t: "Read the contracts", d: "gRPC .proto files, OpenAPI specs, event schemas, SQL migrations and the code that uses them." },
+  { icon: Network, t: "Build the graph", d: "gRPC clients, HTTP calls, events, shared tables and Kubernetes wiring become one directed graph." },
   { icon: Radar, t: "Predict the impact", d: "Confirmed when code reads what changed, possible when a service only depends on it." },
   { icon: Sigma, t: "Score the risk", d: "Five weighted factors add up to 0–100: LOW, MEDIUM or HIGH. Every point is explained." },
   { icon: Bot, t: "Explain and recommend", d: "A plain-language explanation plus unit, integration and contract tests and suggested fixes." },
@@ -40,7 +40,7 @@ const FEATURES = [
 const STACK = [
   ["Frontend", "React, TypeScript, Vite, Tailwind CSS, React Flow, Recharts"],
   ["Backend", "Python, FastAPI, SQLAlchemy"],
-  ["Analysis", "Python ast, PyYAML, OpenAPI and SQL parsing, NetworkX"],
+  ["Analysis", "Python ast, PyYAML, protobuf, OpenAPI and SQL parsing, NetworkX"],
   ["AI", "Gemini API (optional), grounded in the engine's evidence"],
   ["Database", "PostgreSQL in production, SQLite on a laptop"],
   ["Delivery", "Docker Compose, GitHub API, PDF and JSON reports"],
@@ -57,7 +57,7 @@ export default function Landing() {
       .sampleGraph()
       .then((g) => {
         const nodes = g.nodes.map((n) => ({ ...n, state: DEMO_STATES[n.id]?.state ?? "unaffected", risk: DEMO_STATES[n.id]?.risk ?? ("low" as const) }));
-        const onPath = new Set(["payment-service->notification-service", "payment-service->order-service"]);
+        const onPath = new Set(["productcatalogservice->frontend", "productcatalogservice->checkoutservice"]);
         setGraph({
           ...g,
           nodes,
@@ -72,7 +72,7 @@ export default function Landing() {
     setStarting(true);
     try {
       const p = await api.installSample();
-      const a = await api.analyze(p.id, { mode: "branches", base_ref: "main", head_ref: "feature/rename-payment-status" });
+      const a = await api.analyze(p.id, { mode: "branches", base_ref: "main", head_ref: "feature/rename-product-price" });
       nav(`/analyses/${a.id}`);
     } catch {
       nav("/analyze");
@@ -131,7 +131,7 @@ export default function Landing() {
             </Button>
           </div>
           <div className="rise mt-6 flex items-center gap-3" style={{ ["--d" as string]: "340ms" }}>
-            <Scribble className="-rotate-3">↑ renames payment_status → status and traces it</Scribble>
+            <Scribble className="-rotate-3">↑ renames price_usd → price in real Google code</Scribble>
           </div>
         </div>
 
@@ -140,8 +140,8 @@ export default function Landing() {
           <span className="tape -right-3 top-24 z-10 rotate-[84deg]" />
           <div className="sheet relative overflow-hidden p-0">
             <div className="flex items-center justify-between border-b-[1.5px] border-ink bg-panel-2 px-4 py-2 font-mono text-[11px]">
-              <span>shoplite / feature/rename-payment-status</span>
-              <span className="rounded-full bg-direct px-2 py-0.5 font-semibold text-white">HIGH · 72</span>
+              <span>online-boutique / feature/rename-product-price</span>
+              <span className="rounded-full bg-direct px-2 py-0.5 font-semibold text-white">HIGH · 80</span>
             </div>
             {graph ? (
               <ServiceGraph data={graph} height={380} compact colorBy="risk" className="rounded-none border-0" />
@@ -156,15 +156,15 @@ export default function Landing() {
             <div className="grid grid-cols-3 border-t-[1.5px] border-ink text-[12px]">
               <div className="border-r border-line p-3">
                 <div className="font-mono text-[10px] uppercase tracking-widest text-direct">confirmed</div>
-                Notification reads <code className="font-mono">payment["payment_status"]</code>
+                Frontend and Checkout call <code className="font-mono">GetPriceUsd()</code>
               </div>
               <div className="border-r border-line p-3">
-                <div className="font-mono text-[10px] uppercase tracking-widest text-indirect">possible</div>
-                Order calls POST /payments
+                <div className="font-mono text-[10px] uppercase tracking-widest text-indirect">checked</div>
+                Recommendation lists products, never reads the price
               </div>
               <div className="p-3">
                 <div className="font-mono text-[10px] uppercase tracking-widest text-ok">no impact found</div>
-                User has no path from Payment
+                Cart, Ads, Email: no path from the catalog
               </div>
             </div>
           </div>
@@ -236,7 +236,7 @@ export default function Landing() {
           <h2 className="max-w-2xl text-5xl font-semibold leading-[0.95] tracking-[-0.03em] md:text-6xl">
             Main <span className="font-display font-normal italic">features</span>
           </h2>
-          <p className="max-w-sm text-muted">Everything below runs on the ShopLite sample in this demo, with the same engine you run locally.</p>
+          <p className="max-w-sm text-muted">Everything below runs on real code: Google’s open-source Online Boutique, 11 microservices in five languages.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f, i) => (

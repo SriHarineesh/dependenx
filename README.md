@@ -81,21 +81,21 @@ The compose file runs one app container (UI + API) and PostgreSQL 16.
 
 ## Demo walkthrough (3 minutes)
 
-The ShopLite sample (4 FastAPI services sharing one database: Payment, Order, Notification, User) is created automatically on first start. `docs/demo-script.md` has the spoken version.
+The bundled project is **real code**: a trimmed copy of Google's open-source [Online Boutique](https://github.com/GoogleCloudPlatform/microservices-demo) (Apache 2.0, commit `a90a1c8`). Eleven services in Go, C#, Node.js, Python and Java talk to each other over gRPC, plus a load generator. It is created automatically on first start. The four scenarios are *proposed* edits to that code, made to show what DependenX finds; they are not commits from Google's project. `docs/demo-script.md` has the spoken version.
 
 1. Open **http://localhost:8000**, press **Get started**, then **02 Repository**. The default mode is **Upload changes**: drop a `.zip` or a `.diff`, or press one of the prepared diff buttons under the drop zone.
-2. **Scenario 1: rename `payment_status` to `status` in Payment Service.** Result: **HIGH, 72/100**.
-   - **Change workspace** shows the diff of `gateway.py`, `openapi.yaml` and the tests, the two renamed response fields and the changed `process_payment` signature.
-   - **Impact results**: Notification Service is *directly affected, confirmed*: it reads `payment["payment_status"]` at `services/notification_service/app/main.py:17`. Order Service is *possibly affected*: it calls `POST /payments` at `services/order_service/app/clients.py:15` but never reads the renamed field. User Service: *no detected impact*.
-   - **Dependency graph** colours services by risk (red, orange, green); toggle to impact colours with the `colour` button.
-   - **AI recommendations**: plain-language explanation, consequences, suggested code changes (keep a deprecated alias, update the consumer) and unit, integration and contract tests. Without `GEMINI_API_KEY` this text is rule-based from the evidence.
-   - **Risk** shows each of the five factors with its points.
-3. **Scenario 2: add optional `transaction_description` to Payment.** **LOW, 2/100**: the consumers still depend on Payment, but the change is compatible, so their finding is *compatible*.
-4. **Scenario 3: rename `customers.phone_number` to `phone` (database).** **HIGH, 62/100**. The workspace shows the migration and the before/after `customers` table. Notification Service queries `phone_number` (`services/notification_service/app/main.py:16`): *confirmed*. Order Service reads `SELECT *` from `customers` (`services/order_service/app/repository.py:6`): *possible*, because DependenX can't tell which columns it uses.
-5. **Bonus: rename `payment_status` with Notification Service fixed in the same change.** **MEDIUM, 39/100**: the confirmed break is gone; Order Service stays *possible*.
+2. **Scenario 1: rename `Product.price_usd` to `price` in `protos/demo.proto`.** Result: **HIGH, 80/100**.
+   - **Change workspace** shows the one-line proto diff: field number 5 is kept, so the wire format is unchanged, but code generated from the new proto loses `GetPriceUsd()`.
+   - **Impact results**: Frontend is *directly affected, confirmed*: it calls `p.GetPriceUsd()` at `src/frontend/handlers.go:84` (and lines 171 and 290). Checkout Service is *confirmed*: `product.GetPriceUsd()` at `src/checkoutservice/main.go:355`. Recommendation Service also calls Product Catalog, but never reads the price, so its finding is *compatible*. Cart, Ads, Email, Payment and Shipping: *no detected impact*.
+   - **Dependency graph**: 12 services and 30 evidence-backed dependency records (14 gRPC clients found in code, 16 service addresses from the Kubernetes manifests).
+   - **AI recommendations**: add the new field under a new number and keep `price_usd` marked deprecated, update the two callers, and the contract and integration tests to run.
+   - **Risk**: breaking API 30 + dependents 20 + criticality 15 + missing tests 15, each explained.
+3. **Scenario 2: add `int32 discount_percent = 7` to `Product`.** **LOW, 2/100**: older clients ignore unknown fields.
+4. **Scenario 3: remove the `CartService.EmptyCart` rpc.** **HIGH, 80/100**. Frontend calls it at `src/frontend/rpc.go:63` and Checkout Service at `src/checkoutservice/main.go:340`: both *confirmed*; the calls would fail with `UNIMPLEMENTED`.
+5. **Bonus: rename `price_usd` with Frontend and Checkout updated in the same change.** **LOW, 10/100**: no caller of the old accessor is left.
 6. **04 History**: every analysis with date, changed services and risk. Tick two rows and press **Compare** to see the risk delta and what each service got. PDF and JSON reports download from here and from each result.
 
-Indirect impact (a value passed on through a second service) is still supported by the engine and covered by `backend/tests/test_impact.py::test_indirect_propagation`; the 4-service sample has no such chain.
+The engine's own tests also keep a small made-up four-service Python project (`backend/samples/shoplite`) for OpenAPI, event, SQL and indirect-propagation cases; it is never shown on the site.
 
 ---
 
@@ -133,7 +133,7 @@ The sign-in page links to `/privacy` and `/terms`, which Google asks for before 
 ## Tests
 
 ```bash
-cd backend && pytest                    # 47 tests
+cd backend && pytest                    # 57 tests
 cd frontend && npm test                 # unit tests; the UI end-to-end tests run when the API is up:
 VITE_API_URL=http://127.0.0.1:8000 npm test
 ```
@@ -150,7 +150,8 @@ See `.env.example`. All optional:
 | `DEPENDENX_GITHUB_API` | `https://api.github.com` | GitHub Enterprise |
 | `DEPENDENX_MAX_UPLOAD_MB` / `_MAX_EXTRACT_MB` / `_MAX_EXTRACT_FILES` / `_MAX_DIFF_KB` | 50 / 200 / 20000 / 2048 | limits |
 | `DEPENDENX_CORS_ORIGINS` | `http://localhost:5173,...` | allowed browser origins for dev |
-| `DEPENDENX_SEED_SAMPLE` | `true` | create the ShopLite sample on start |
+| `DEPENDENX_SEED_SAMPLE` | `true` | create the bundled sample project on start |
+| `DEPENDENX_SAMPLE` | `online-boutique` | which folder of `backend/samples/` to bundle (tests use `shoplite`) |
 | `DEPENDENX_RISK_WEIGHTS` | empty | path to a JSON file overriding risk weights |
 | `DEPENDENX_STATIC_DIR` | `frontend/dist` | built UI to serve |
 | `DEPENDENX_GOOGLE_CLIENT_ID` (or `GOOGLE_CLIENT_ID`) | empty | turns on Google sign-in; the client ID is public, no secret needed |
@@ -178,7 +179,7 @@ Python services are read with the AST; other languages fall back to contracts, m
 ## Project layout
 
 ```
-backend/   FastAPI app, analysis engine, tests, ShopLite sample
+backend/   FastAPI app, analysis engine, tests, Online Boutique sample (real code) and the ShopLite test project
 frontend/  React + TypeScript + Vite + Tailwind + React Flow + Recharts
 docs/      ARCHITECTURE, problem-statement, demo-script, IMPLEMENTATION_PLAN, KNOWN_LIMITATIONS
 Dockerfile, docker-compose.yml, .env.example, start.sh, start.bat

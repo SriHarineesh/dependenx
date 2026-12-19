@@ -30,7 +30,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (!data) return;
     const last = data.recent.find((a) => a.status === "completed");
-    const fallback = () => api.sampleGraph().then((g) => setOverview({ graph: g, label: "ShopLite sample architecture" })).catch(() => setOverview(null));
+    const fallback = () => api.sampleGraph().then((g) => setOverview({ graph: g, label: "Online Boutique architecture (real code)" })).catch(() => setOverview(null));
     if (last) api.graph(last.id).then((g) => setOverview({ graph: g, label: last.title, id: last.id })).catch(fallback);
     else fallback();
   }, [data]);
@@ -186,7 +186,7 @@ export default function Dashboard() {
                   <Link to="/analyze">Try the sample scenarios</Link>
                 </Button>
               }>
-              The ShopLite sample (Payment, Order, Notification and User services) is ready with four change scenarios.
+              Google’s Online Boutique (11 real microservices in Go, C#, Node.js, Python and Java) is ready with four change scenarios.
             </EmptyState>
           ) : (
             data.recent.map((a) => <AnalysisRow key={a.id} a={a} />)

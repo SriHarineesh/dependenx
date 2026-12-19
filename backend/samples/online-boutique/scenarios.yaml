@@ -1,0 +1,36 @@
+# Real code: a trimmed copy of Google's Online Boutique (Apache 2.0). Each branch starts from main
+# and replaces the files found under overlays/<overlay>/. The branches are proposed changes to the
+# real code, written to show what DependenX finds; they are not commits from the original project.
+project:
+  name: Online Boutique (Google, open source)
+  description: Google's open-source microservices demo. 11 services in Go, C#, Node.js, Python and Java that talk over gRPC, plus a load generator.
+  default_branch: main
+  version: 3
+  source: https://github.com/GoogleCloudPlatform/microservices-demo
+  commit: a90a1c8ae12a847ede134c2c2731e7af721cd437
+  license: Apache-2.0
+scenarios:
+  - branch: feature/rename-product-price
+    overlay: rename-product-price
+    title: "Scenario 1: rename Product.price_usd to price in demo.proto"
+    commit: "protos: rename Product.price_usd to price"
+    expected: breaking
+    expected_level: HIGH
+  - branch: feature/add-product-discount
+    overlay: add-product-discount
+    title: "Scenario 2: add optional Product.discount_percent (field 7)"
+    commit: "protos: add discount_percent to Product"
+    expected: safe
+    expected_level: LOW
+  - branch: feature/remove-empty-cart
+    overlay: remove-empty-cart
+    title: "Scenario 3: remove the CartService.EmptyCart rpc"
+    commit: "protos: remove CartService.EmptyCart"
+    expected: breaking
+    expected_level: HIGH
+  - branch: feature/rename-product-price-with-consumer-fix
+    overlay: rename-product-price-fixed
+    title: "Bonus: rename price_usd, Frontend and Checkout updated in the same change"
+    commit: "protos + frontend + checkout: rename price_usd to price and update the callers"
+    expected: reduced
+    expected_level: LOW
