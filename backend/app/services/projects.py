@@ -101,19 +101,19 @@ def _marker(project: Project) -> Path:
 
 def ensure_sample_project(db: Session) -> Project:
     existing = db.scalars(select(Project).where(Project.source_type == "sample")).first()
-    if existing and existing.repo_path and Path(existing.repo_path).exists():
+    if existing and existing.name == SAMPLE_NAME and existing.repo_path and Path(existing.repo_path).exists():
         m = _marker(existing)
         if m.exists() and m.read_text().strip() == str(_sample_version()):
             return existing
-        # The bundled sample changed: rebuild its repository. Analyses of a different sample are removed,
-        # because their reports describe services that are no longer in the project.
-        if existing.name != SAMPLE_NAME:
-            from ..models import Analysis
+    if existing is not None and existing.name != SAMPLE_NAME:
+        # A different bundled sample: its analyses describe services that are no longer in the project.
+        from ..models import Analysis
 
-            for a in db.scalars(select(Analysis).where(Analysis.project_id == existing.id)).all():
-                db.delete(a)
+        for a in db.scalars(select(Analysis).where(Analysis.project_id == existing.id)).all():
+            db.delete(a)
         existing.name = SAMPLE_NAME
         existing.description = ""
+        db.commit()
     if existing is None:
         existing = Project(name=SAMPLE_NAME, description="", source_type="sample")
         db.add(existing)
